@@ -1,0 +1,2956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#141418" />
+  <title>IT'S NOT OVER UNTIL I WIN — 2027 Command Center</title>
+  <style>
+    /* ============================================================
+       1. DESIGN TOKENS — MANGA PAPER (LIGHT) & SHINOBI INK (DARK)
+       ============================================================ */
+    :root {
+      --bg-paper: #f4f1e8;
+      --bg-surface: #ffffff;
+      --bg-muted: #e9e4d7;
+      --bg-soft: #f9f7f2;
+      --ink-primary: #141418;
+      --ink-secondary: #58544b;
+      --border-ink: #141418;
+      --shadow-ink: 3px 3px 0px #141418;
+      --shadow-sm: 2px 2px 0px #141418;
+      --paper-dot: rgba(20, 20, 24, 0.055);
+      --strike: #16a34a;
+      --solid: #d97706;
+      --warm: #dc2626;
+      --emerald: #10b981;
+      --cyan: #0ea5e9;
+      --crimson: #dc2626;
+      --slate: #64748b;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-display: Impact, "Arial Black", "Trebuchet MS", system-ui, sans-serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.dark-mode {
+      --bg-paper: #0e0f14;
+      --bg-surface: #171922;
+      --bg-muted: #222533;
+      --bg-soft: #1c1f2b;
+      --ink-primary: #f4f1e8;
+      --ink-secondary: #9fa4b5;
+      --border-ink: #e5e0d3;
+      --shadow-ink: 3px 3px 0px #000000;
+      --shadow-sm: 2px 2px 0px #000000;
+      --paper-dot: rgba(255, 255, 255, 0.04);
+      --strike: #22c55e;
+      --solid: #f59e0b;
+      --warm: #f87171;
+      --emerald: #34d399;
+      --cyan: #38bdf8;
+      --crimson: #ef4444;
+      --slate: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: var(--ink-primary);
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ============================================================
+       2. LAYOUT & CORE MANGA-INK COMPONENTS
+       ============================================================ */
+    .app-shell {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell { padding: 20px 24px; gap: 18px; }
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+      letter-spacing: 0.04em;
+    }
+
+    .font-mono {
+      font-family: var(--font-mono);
+    }
+
+    .ink-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-ink);
+    }
+
+    .ink-box {
+      background: var(--bg-muted);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-md);
+    }
+
+    .ink-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .ink-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-ink);
+    }
+
+    .ink-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--border-ink);
+    }
+
+    .ink-btn-primary {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+    }
+
+    .ink-btn-sm {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: var(--radius-sm);
+    }
+
+    .ink-input, .ink-select, .ink-textarea {
+      width: 100%;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .ink-input:focus, .ink-select:focus, .ink-textarea:focus {
+      box-shadow: 0 0 0 2px var(--emerald);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-ink);
+      background: var(--bg-muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ============================================================
+       3. HEADER, E=mc² STAMP & 3-TAB NAVIGATION
+       ============================================================ */
+    .header-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+    }
+
+    @media (min-width: 1024px) {
+      .header-grid {
+        grid-template-columns: auto 1fr 340px;
+        gap: 18px;
+        padding: 16px 20px;
+      }
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ninja-emblem {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      border: 2px solid var(--border-ink);
+      background: var(--bg-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .senku-stamp {
+      position: relative;
+      background: var(--bg-surface);
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(120, 120, 120, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(120, 120, 120, 0.16) 0%, transparent 50%);
+      border: 2px solid var(--border-ink);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      padding: 7px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .senku-stamp:hover {
+      transform: translate(-1px, -1px) rotate(-1.5deg);
+      box-shadow: var(--shadow-ink);
+    }
+
+    .senku-stamp:active { transform: scale(0.95); }
+
+    @keyframes stoneSpark {
+      0% { transform: scale(0.7); opacity: 1; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    .spark-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 14px;
+      border: 2.5px solid var(--emerald);
+      pointer-events: none;
+      animation: stoneSpark 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes reiatsuBurst {
+      0% { transform: scale(0.65); opacity: 0.95; box-shadow: 0 0 12px #a855f7, inset 0 0 8px #facc15; }
+      100% { transform: scale(2.15); opacity: 0; box-shadow: 0 0 28px #a855f7, inset 0 0 14px #facc15; }
+    }
+
+    .spark-ring-reiatsu {
+      position: absolute;
+      inset: -6px;
+      border-radius: 16px;
+      border: 2.5px solid #a855f7;
+      pointer-events: none;
+      animation: reiatsuBurst 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .header-center {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (min-width: 1024px) {
+      .header-center { align-items: center; text-align: center; }
+    }
+
+    .main-title {
+      font-size: clamp(22px, 3vw, 34px);
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .header-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .level-panel {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border-ink);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .global-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 2px solid var(--border-ink);
+      background: var(--bg-soft);
+      border-radius: 0 0 14px 14px;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 3-Tab Bar */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .tab-btn {
+      padding: 11px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-ink);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-ink);
+    }
+
+    /* ============================================================
+       4. ANIMATIONS, HANKO STAMPS & BOSS FX
+       ============================================================ */
+    @keyframes inkPop {
+      0% { transform: scale(0.55); }
+      60% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-ink-pop { animation: inkPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes hankoSlam {
+      0% { transform: scale(2.2) rotate(-18deg); opacity: 0; }
+      60% { transform: scale(0.92) rotate(-8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-9deg); opacity: 1; }
+    }
+
+    .hanko-stamp {
+      display: inline-block;
+      border: 1.5px solid var(--crimson);
+      color: var(--crimson);
+      font-weight: 900;
+      font-size: 8px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 3px;
+      transform: rotate(-9deg);
+      background: rgba(220, 38, 38, 0.08);
+      letter-spacing: 0.04em;
+      user-select: none;
+    }
+
+    .hanko-stamp-10b {
+      border: 2px solid #991b1b;
+      color: #ffffff;
+      background: var(--crimson);
+    }
+
+    .animate-hanko { animation: hankoSlam 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes critShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translate(-6px, 2px); }
+      40% { transform: translate(6px, -2px); }
+      60% { transform: translate(-4px, -1px); }
+      80% { transform: translate(4px, 1px); }
+    }
+
+    .animate-crit-shake { animation: critShake 0.34s ease-in-out; }
+
+    @keyframes floatDmg {
+      0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+      100% { transform: translate(-50%, -42px) scale(1.25); opacity: 0; }
+    }
+
+    .dmg-popup {
+      position: absolute;
+      left: 50%;
+      top: 16%;
+      pointer-events: none;
+      font-family: var(--font-display);
+      color: #ef4444;
+      text-shadow: 1px 1px 0px #000;
+      font-size: 18px;
+      z-index: 30;
+      animation: floatDmg 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ============================================================
+       5. GRID HELPERS & SECTION STYLES
+       ============================================================ */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-12 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+    @media (min-width: 768px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-12 { grid-template-columns: repeat(12, 1fr); }
+      .col-span-5 { grid-column: span 5; }
+      .col-span-7 { grid-column: span 7; }
+      .col-span-4 { grid-column: span 4; }
+      .col-span-8 { grid-column: span 8; }
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--border-ink);
+      background: var(--bg-muted);
+      border-radius: 14px 14px 0 0;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .section-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .card-pad { padding: 16px; }
+
+    /* ============================================================
+       6. DAILY FUEL STATION (HYDRATION FLASK + DRY FRUITS POD)
+       ============================================================ */
+    .fuel-layout {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .flask-wrap {
+      width: 104px;
+      height: 132px;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+
+    @keyframes waveShift {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-40px); }
+    }
+
+    .liquid-wave {
+      animation: waveShift 2.8s linear infinite;
+    }
+
+    .nut-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+      gap: 8px;
+    }
+
+    .nut-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 6px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-ink);
+      background: var(--bg-surface);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 800;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .nut-chip.active {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      transform: translateY(-1px);
+    }
+
+    /* ============================================================
+       7. PROTOCOL TABLE & DAY FOCUS VIEW
+       ============================================================ */
+    .scroll-x {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .protocol-table {
+      width: 100%;
+      min-width: 1120px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .protocol-table th, .protocol-table td {
+      border-bottom: 1px solid var(--bg-muted);
+      border-right: 1px solid var(--bg-muted);
+    }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background: var(--bg-surface);
+      border-right: 2px solid var(--border-ink) !important;
+      min-width: 230px;
+    }
+
+    .cell-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-ink);
+      background: transparent;
+      color: transparent;
+      font-weight: 900;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .cell-btn.checked {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+    }
+
+    /* Roadmap */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .roadmap-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .roadmap-node {
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      background: var(--bg-surface);
+      opacity: 0.72;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .roadmap-node.unlocked {
+      opacity: 1;
+      background: var(--bg-muted);
+      border-color: var(--emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.28), var(--shadow-sm);
+    }
+
+    /* ============================================================
+       8. TREASURY (EXPENSES) & ATTENDANCE CALENDAR
+       ============================================================ */
+    .kpi-card {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--bg-muted);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-head {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink-secondary);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      min-height: 68px;
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .cal-day:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .cal-day.empty { border: none; background: transparent; cursor: default; }
+    .cal-day.empty:hover { transform: none; box-shadow: none; }
+
+    .att-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .att-P { background: var(--strike); }
+    .att-A { background: var(--crimson); }
+    .att-H { background: var(--solid); }
+    .att-N { background: var(--slate); }
+
+    /* ============================================================
+       9. MODALS & TOASTS
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-ink);
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ============================================================
+         HEADER & GLOBAL CONTROLS
+         ============================================================ -->
+    <header class="ink-card">
+      <div class="header-grid">
+        <!-- Left: Ninja SVG + Dr. STONE E=mc² Stamp -->
+        <div class="brand-left">
+          <div class="ninja-emblem" title="Shinobi Discipline">
+            <svg viewBox="0 0 100 100" width="46" height="46" fill="none">
+              <circle cx="50" cy="36" r="18" fill="currentColor" />
+              <rect x="35" y="31" width="30" height="8" rx="3" fill="var(--bg-surface)" />
+              <path d="M40 34L46 36L40 37Z" fill="currentColor" />
+              <path d="M60 34L54 36L60 37Z" fill="currentColor" />
+              <path d="M67 33C75 31 82 28 88 23C84 31 79 36 68 38Z" fill="currentColor" />
+              <path d="M67 37C75 39 81 42 86 46C79 45 73 43 66 40Z" fill="currentColor" />
+              <path d="M26 84C28 65 37 56 50 56C63 56 72 65 74 84H26Z" fill="currentColor" />
+              <line x1="22" y1="22" x2="40" y2="54" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+              <path d="M20 70L23 64L26 70L32 73L26 76L23 82L20 76L14 73L20 70Z" fill="currentColor" />
+            </svg>
+          </div>
+          <button id="senkuStampBtn" type="button" class="senku-stamp" title="Click for Dr. STONE + Bleach Audio Boost!">
+            <span class="font-display" style="font-size:18px; line-height:1;">E=mc<sup style="font-size:11px; font-weight:900;">2</sup></span>
+            <span class="font-mono" style="font-size:9px; font-weight:900; letter-spacing:0.15em; opacity:0.75; margin-top:2px;">10B%</span>
+          </button>
+
+          <button id="audioConfigBtn" type="button" class="ink-btn ink-btn-sm" title="Configure E=mc² Custom Audio" style="padding:7px 9px; font-size:14px;">🎵</button>
+        </div>
+
+        <!-- Center: Title & Month Selector -->
+        <div class="header-center">
+          <h1 class="font-display main-title">IT'S NOT OVER UNTIL I WIN</h1>
+          <div class="header-meta-row">
+            <span class="pill" style="background:var(--ink-primary); color:var(--bg-surface);">2027 COMMAND CENTER</span>
+            <select id="monthSelect" class="ink-select" style="width:auto; padding:4px 10px; font-weight:800;"></select>
+            <span id="launchBadge" class="pill font-mono">Loading...</span>
+          </div>
+        </div>
+
+        <!-- Right: Level, Rank, XP & Combo -->
+        <div class="ink-box level-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="font-mono" id="levelText" style="font-size:15px; font-weight:900;">LVL 1</span>
+            <span id="rankBadge" class="pill" style="background:var(--bg-surface);">NOVICE</span>
+          </div>
+          <div class="bar-track">
+            <div id="xpFill" class="bar-fill" style="width:0%; background:var(--strike);"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:800; color:var(--ink-secondary);" class="font-mono">
+            <span id="xpReadout">0 / 150 XP</span>
+            <span id="comboReadout">⚡ 1.0x · 🛡️ 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Quick Controls -->
+      <div class="global-controls">
+        <div class="controls-group">
+          <button id="openTimerBtn" type="button" class="ink-btn ink-btn-primary">🧪 Senku's Lab Timer</button>
+          <button id="copyGeminiBtn" type="button" class="ink-btn">📋 Copy for Gemini</button>
+          <button id="downloadCardBtn" type="button" class="ink-btn">🎴 Player Card PNG</button>
+        </div>
+        <div class="controls-group">
+          <button id="sfxToggleBtn" type="button" class="ink-btn">🔊 SFX</button>
+          <button id="themeToggleBtn" type="button" class="ink-btn">🌙 Ink Mode</button>
+          <button id="exportJsonBtn" type="button" class="ink-btn">📤 Export JSON</button>
+          <button id="importJsonBtn" type="button" class="ink-btn">📥 Import JSON</button>
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         3-TAB NAVIGATION BAR
+         ============================================================ -->
+    <nav class="tab-nav" aria-label="Command Center Tabs">
+      <button type="button" class="tab-btn active" data-tab="protocol">⚔️ Protocol HQ</button>
+      <button type="button" class="tab-btn" data-tab="treasury">💰 Treasury (Expenses)</button>
+      <button type="button" class="tab-btn" data-tab="attendance">🎓 Attendance Log</button>
+    </nav>
+
+    <!-- ============================================================
+         TAB 1: ⚔️ PROTOCOL HQ
+         ============================================================ -->
+    <main id="tab-protocol" class="tab-panel" style="display:flex; flex-direction:column; gap:16px;">
+
+      <!-- Boss Bar + Side Quest -->
+      <div class="grid-12">
+        <section id="bossCard" class="ink-card card-pad col-span-7" style="position:relative; overflow:hidden;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="bossIcon" style="font-size:26px;">❄️</span>
+              <div>
+                <div id="bossName" class="section-title">JAN BOSS: FROST RONIN OF PROCRASTINATION</div>
+                <div class="section-sub">10 DMG/task · +30 CRIT on Strike Zone (11+/15) · +25 DMG/Side-Quest</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="bossDefeatedBadge" class="hidden hanko-stamp hanko-stamp-10b" style="font-size:10px; padding:3px 6px;">DEFEATED</span>
+              <span id="bossHpText" class="font-mono" style="font-size:13px; font-weight:900;">3000 / 3000 HP</span>
+            </div>
+          </div>
+          <div class="bar-track" style="height:18px;">
+            <div id="bossHpFill" class="bar-fill" style="width:100%; background:linear-gradient(90deg, #b91c1c, #ef4444);"></div>
+          </div>
+        </section>
+
+        <section class="ink-card card-pad col-span-5" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="section-title">📜 DAILY BONUS SIDE-QUEST <span class="pill font-mono">+25 XP</span></span>
+            <button id="rerollQuestBtn" type="button" class="ink-btn ink-btn-sm">🎲 Reroll</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div id="sideQuestText" style="font-size:13px; font-weight:800;"></div>
+            <button id="claimQuestBtn" type="button" class="ink-btn">☐ Claim</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- DAILY FUEL STATION: HYDRATION FLASK + DRY FRUITS & NUTS POD -->
+      <section class="ink-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">⚡ DAILY FUEL STATION — HYDRATION & NUTRITION</div>
+            <div class="section-sub">Synced automatically with Protocol #6 (Water Intake) & #7 (Dry Fruits & Nuts) for the active day</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:11px; font-weight:800; color:var(--ink-secondary);">Active Day:</span>
+            <select id="fuelDaySelect" class="ink-select" style="width:auto; padding:4px 8px; font-weight:800;"></select>
+          </div>
+        </div>
+
+        <div class="grid-2 card-pad">
+          <!-- Dr. STONE Hydration Flask -->
+          <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span class="section-title">🧪 HYDRATION FLASK</span>
+              <span id="waterStatusPill" class="pill font-mono">0 / 3.0L (0%)</span>
+            </div>
+
+            <div class="fuel-layout">
+              <!-- Animated SVG Laboratory Flask -->
+              <div class="flask-wrap">
+                <svg viewBox="0 0 110 140" width="104" height="132">
+                  <defs>
+                    <clipPath id="flaskClip">
+                      <path d="M38 12 H72 V42 L98 112 C101 122 94 130 84 130 H26 C16 130 9 122 12 112 L38 42 Z" />
+                    </clipPath>
+                  </defs>
+                  <!-- Liquid Fill Group -->
+                  <g clip-path="url(#flaskClip)">
+                    <rect id="flaskLiquidRect" x="0" y="130" width="110" height="0" fill="#0ea5e9" fill-opacity="0.78" />
+                    <path id="flaskWavePath" class="liquid-wave" d="M0 130 Q10 125 20 130 T40 130 T60 130 T80 130 T100 130 T120 130 T140 130 V145 H0 Z" fill="#38bdf8" fill-opacity="0.85" />
+                  </g>
+                  <!-- Graduated Ticks -->
+                  <line x1="42" y1="55" x2="54" y2="55" stroke="var(--border-ink)" stroke-width="1.5" opacity="0.6" />
+                  <line x1="34" y1="80" x2="50" y2="80" stroke="var(--border-ink)" stroke-width="1.5" opacity="0.6" />
+                  <line x1="26" y1="105" x2="46" y2="105" stroke="var(--border-ink)" stroke-width="1.5" opacity="0.6" />
+                  <!-- Flask Outline -->
+                  <path d="M34 12 H76 M38 12 V42 L98 112 C101 122 94 130 84 130 H26 C16 130 9 122 12 112 L38 42 V12" fill="none" stroke="var(--border-ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+                </svg>
+              </div>
+
+              <div style="flex:1; min-width:180px; display:flex; flex-direction:column; gap:10px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; margin-bottom:4px;">
+                    <span>Daily Target:</span>
+                    <span id="waterTargetLabel" class="font-mono">3.0 L</span>
+                  </div>
+                  <input id="waterTargetSlider" type="range" min="1" max="3" step="0.5" value="3" style="width:100%; accent-color:var(--cyan); cursor:pointer;" />
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  <button type="button" class="ink-btn ink-btn-sm ink-btn-primary" data-water-delta="250">+250ml</button>
+                  <button type="button" class="ink-btn ink-btn-sm ink-btn-primary" data-water-delta="500">+500ml</button>
+                  <button type="button" class="ink-btn ink-btn-sm" data-water-delta="-250">-250ml</button>
+                  <button type="button" class="ink-btn ink-btn-sm" id="waterResetBtn">Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dry Fruits & Nuts Fuel Pod -->
+          <div class="ink-box card-pad" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span class="section-title">🥜 DRY FRUITS & NUTS POD</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span id="nutsStreakPill" class="pill font-mono">🔥 0d Streak</span>
+                <button id="nutsAllBtn" type="button" class="ink-btn ink-btn-sm">✓ All Taken</button>
+              </div>
+            </div>
+
+            <div id="nutsGrid" class="nut-grid"></div>
+
+            <div class="section-sub" id="nutsSyncNote">Toggle items eaten today — taking at least 1 item auto-checks Protocol #7!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15 DAILY PROTOCOLS (GRID VIEW <-> DAY FOCUS VIEW) -->
+      <section class="ink-card">
+        <div class="section-head">
+          <div>
+            <div id="protocolHeading" class="section-title">⚔️ DAILY PROTOCOLS (15 TASKS)</div>
+            <div class="section-sub">Strike Zone: 11–14 = Red CLEARED stamp · 15/15 = Crimson 10B% stamp</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button id="viewGridBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">▦ Grid View</button>
+            <button id="viewFocusBtn" type="button" class="ink-btn ink-btn-sm">🎯 Day Focus</button>
+            <button id="openEditProtocolsBtn" type="button" class="ink-btn ink-btn-sm">✏️ Edit Protocols</button>
+          </div>
+        </div>
+
+        <!-- Grid View -->
+        <div id="gridViewContainer" class="scroll-x">
+          <table class="protocol-table">
+            <thead><tr id="protocolHeadRow"></tr></thead>
+            <tbody id="protocolBodyRows"></tbody>
+            <tfoot>
+              <tr id="protocolTotalRow" style="background:var(--bg-muted);"></tr>
+              <tr id="protocolStampRow"></tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Day Focus View -->
+        <div id="focusViewContainer" class="hidden card-pad" style="display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button id="focusPrevBtn" type="button" class="ink-btn ink-btn-sm">◀</button>
+              <select id="focusDaySelect" class="ink-select" style="width:auto; font-weight:900;"></select>
+              <button id="focusNextBtn" type="button" class="ink-btn ink-btn-sm">▶</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="focusScoreBadge" class="pill font-mono" style="font-size:12px;">0 / 15</span>
+              <span id="focusStampSlot"></span>
+            </div>
+          </div>
+
+          <div id="focusCardsGrid" class="grid-2"></div>
+
+          <!-- Mood, Screen Time & Field Journal -->
+          <div class="grid-3">
+            <div class="ink-box card-pad">
+              <div class="section-title" style="margin-bottom:8px;">😶 DAILY MOOD</div>
+              <div id="focusMoodRow" style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px;"></div>
+            </div>
+            <div class="ink-box card-pad">
+              <div class="section-title" style="margin-bottom:8px;">📱 SCREEN TIME</div>
+              <div id="focusScreenRow" style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;"></div>
+            </div>
+            <div class="ink-box card-pad">
+              <div class="section-title" style="margin-bottom:6px;">📝 FIELD JOURNAL</div>
+              <textarea id="focusJournalInput" rows="2" class="ink-textarea" placeholder="Log today's wins, forensic notes, or reflections..."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS ROW: DOT-MATRIX PROGRESS + 5-AXIS RADAR + DR. STONE ROADMAP -->
+      <section class="ink-card card-pad">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <div class="section-title">📈 DAILY SCORE PROGRESS (1–15)</div>
+            <div class="section-sub">Live dot-matrix chart across the selected month</div>
+          </div>
+          <span id="avgScorePill" class="pill font-mono">Avg: 0.0 / 15</span>
+        </div>
+        <div class="scroll-x">
+          <div id="progressSvgWrap" style="min-width:760px;"></div>
+        </div>
+      </section>
+
+      <div class="grid-12">
+        <section class="ink-card card-pad col-span-5">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div>
+              <div class="section-title">🧭 5-AXIS RPG STAT RADAR</div>
+              <div class="section-sub">Academics · Fitness · Mind · Tech · Discipline</div>
+            </div>
+            <span id="radarSyncPill" class="pill font-mono">0% Sync</span>
+          </div>
+          <div id="radarSvgWrap" style="max-width:300px; margin:0 auto;"></div>
+        </section>
+
+        <section class="ink-card card-pad col-span-7">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div class="section-title">🧪 DR. STONE CRAFTING ROADMAP</div>
+              <div class="section-sub">Unlock milestones toward the Kingdom of Discipline</div>
+            </div>
+            <span id="roadmapPill" class="pill font-mono">0 / 8 Crafted</span>
+          </div>
+          <div id="roadmapGrid" class="roadmap-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ============================================================
+         TAB 2: 💰 TREASURY (EXPENSE TRACKER)
+         ============================================================ -->
+    <main id="tab-treasury" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:16px;">
+
+      <!-- Vault HP & Budget Cap -->
+      <section class="ink-card card-pad">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <div class="section-title">🏦 TREASURY VAULT SHIELD (INR ₹)</div>
+            <div class="section-sub">Adding an expense automatically checks off Protocol #12 (Expense Logging) for that day!</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="budgetCapInput" style="font-size:11px; font-weight:800;">Monthly Cap (₹):</label>
+            <input id="budgetCapInput" type="number" min="100" step="100" class="ink-input font-mono" style="width:110px;" />
+          </div>
+        </div>
+
+        <div class="bar-track" style="height:18px; margin-bottom:12px;">
+          <div id="vaultBarFill" class="bar-fill" style="width:0%; background:var(--strike);"></div>
+        </div>
+
+        <div class="grid-4">
+          <div class="ink-box kpi-card">
+            <span class="kpi-label">Total Spent</span>
+            <span id="kpiTotalSpent" class="kpi-value">₹0</span>
+          </div>
+          <div class="ink-box kpi-card">
+            <span class="kpi-label">Remaining Budget</span>
+            <span id="kpiRemaining" class="kpi-value" style="color:var(--strike);">₹5,000</span>
+          </div>
+          <div class="ink-box kpi-card">
+            <span class="kpi-label">Safe Daily Spend</span>
+            <span id="kpiSafeDaily" class="kpi-value">₹161</span>
+          </div>
+          <div class="ink-box kpi-card">
+            <span class="kpi-label">Active Day Spend</span>
+            <span id="kpiTodaySpend" class="kpi-value">₹0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick-Add Expense + Payment Mode Split -->
+      <div class="grid-12">
+        <section class="ink-card card-pad col-span-5">
+          <div class="section-title" style="margin-bottom:12px;">➕ QUICK-ADD EXPENSE</div>
+          <form id="expenseForm" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="grid-2" style="gap:8px;">
+              <div>
+                <label class="kpi-label">Day of Month</label>
+                <select id="expDaySelect" class="ink-select"></select>
+              </div>
+              <div>
+                <label class="kpi-label">Amount (₹)</label>
+                <input id="expAmountInput" type="number" min="1" step="1" placeholder="e.g. 150" required class="ink-input font-mono" />
+              </div>
+            </div>
+            <div class="grid-2" style="gap:8px;">
+              <div>
+                <label class="kpi-label">Category</label>
+                <select id="expCatSelect" class="ink-select"></select>
+              </div>
+              <div>
+                <label class="kpi-label">Payment Mode</label>
+                <select id="expModeSelect" class="ink-select">
+                  <option value="UPI">📲 UPI</option>
+                  <option value="Cash">💵 Cash</option>
+                  <option value="Card">💳 Card</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="kpi-label">Short Note</label>
+              <input id="expNoteInput" type="text" placeholder="e.g. Lunch, Rapido to college, Nuts pack..." class="ink-input" />
+            </div>
+            <button type="submit" class="ink-btn ink-btn-primary" style="width:100%; padding:10px;">💰 Log Expense</button>
+          </form>
+
+          <div style="margin-top:14px; padding-top:12px; border-top:2px solid var(--bg-muted);">
+            <div class="kpi-label" style="margin-bottom:6px;">Payment Mode Split</div>
+            <div id="paymentSplitPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          </div>
+        </section>
+
+        <!-- Visual Analytics: Donut + Daily Spend Bar -->
+        <section class="ink-card card-pad col-span-7" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="section-title">📊 CATEGORY DONUT & DAILY SPEND</div>
+          <div class="grid-2" style="align-items:center;">
+            <div id="expenseDonutWrap" style="max-width:210px; margin:0 auto;"></div>
+            <div id="expenseLegendWrap" style="display:flex; flex-direction:column; gap:6px; font-size:11px; font-weight:700;"></div>
+          </div>
+          <div style="border-top:2px solid var(--bg-muted); padding-top:10px;">
+            <div class="kpi-label" style="margin-bottom:6px;">Daily Spend Bar Chart (Dashed Line = Daily Budget Avg)</div>
+            <div class="scroll-x">
+              <div id="expenseBarWrap" style="min-width:520px;"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Searchable & Filterable Ledger -->
+      <section class="ink-card">
+        <div class="section-head">
+          <div class="section-title">📒 EXPENSE LEDGER</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <input id="expSearchInput" type="text" placeholder="Search notes..." class="ink-input" style="width:140px; padding:4px 8px;" />
+            <select id="expFilterCat" class="ink-select" style="width:auto; padding:4px 8px;"></select>
+            <select id="expFilterMode" class="ink-select" style="width:auto; padding:4px 8px;">
+              <option value="ALL">All Modes</option>
+              <option value="UPI">📲 UPI</option>
+              <option value="Cash">💵 Cash</option>
+              <option value="Card">💳 Card</option>
+            </select>
+            <button id="exportCsvBtn" type="button" class="ink-btn ink-btn-sm">📄 Export CSV</button>
+          </div>
+        </div>
+        <div id="expenseLedgerList" style="max-height:340px; overflow-y:auto;"></div>
+      </section>
+    </main>
+
+    <!-- ============================================================
+         TAB 3: 🎓 ATTENDANCE LOG & LEAVE INSPECTOR
+         ============================================================ -->
+    <main id="tab-attendance" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:16px;">
+
+      <!-- 85% Shield & Smart Calculator -->
+      <section class="ink-card card-pad">
+        <div class="grid-12" style="align-items:center;">
+          <div class="col-span-4" style="display:flex; align-items:center; gap:16px;">
+            <div id="attGaugeWrap" style="width:110px; height:110px; flex-shrink:0;"></div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div class="section-title">85% ATTENDANCE SHIELD</div>
+              <span id="attZoneBadge" class="pill">NO DATA YET</span>
+              <div id="attSmartCalc" style="font-size:12px; font-weight:700; color:var(--ink-secondary);">Mark days below to calculate safe leaves.</div>
+            </div>
+          </div>
+
+          <div class="col-span-8" style="display:flex; flex-direction:column; gap:12px;">
+            <!-- Summary Pills -->
+            <div id="attSummaryPills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+
+            <!-- 1-Tap Check-In Bar -->
+            <div class="ink-box card-pad" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:11px; font-weight:900; text-transform:uppercase;">1-Tap Check-In:</span>
+                <select id="attQuickDaySelect" class="ink-select" style="width:auto; padding:4px 8px;"></select>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button type="button" class="ink-btn ink-btn-sm" data-quick-att="P" style="background:var(--strike); color:#fff;">✅ Present</button>
+                <button type="button" class="ink-btn ink-btn-sm" data-quick-att="A" style="background:var(--crimson); color:#fff;">❌ Absent (Reason)</button>
+                <button type="button" class="ink-btn ink-btn-sm" data-quick-att="H" style="background:var(--solid); color:#fff;">🌗 Half-Day</button>
+                <button type="button" class="ink-btn ink-btn-sm" data-quick-att="N" style="background:var(--slate); color:#fff;">🏖️ Holiday</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calendar + Leave Vault -->
+      <div class="grid-12">
+        <!-- Monthly Attendance Calendar -->
+        <section class="ink-card card-pad col-span-7">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div id="attCalTitle" class="section-title">📅 JANUARY 2027 CALENDAR</div>
+              <div class="section-sub">Click any date to mark Present / Absent / Half-Day / Holiday & add a leave reason</div>
+            </div>
+          </div>
+          <div class="cal-grid" style="margin-bottom:6px;">
+            <div class="cal-head">MON</div><div class="cal-head">TUE</div><div class="cal-head">WED</div>
+            <div class="cal-head">THU</div><div class="cal-head">FRI</div><div class="cal-head">SAT</div><div class="cal-head">SUN</div>
+          </div>
+          <div id="attCalendarGrid" class="cal-grid"></div>
+        </section>
+
+        <!-- Leave Vault & Reason Inspector -->
+        <section class="ink-card col-span-5" style="display:flex; flex-direction:column;">
+          <div class="section-head">
+            <div>
+              <div class="section-title">🔍 LEAVE VAULT ("WHEN & WHY")</div>
+              <div class="section-sub">Inspect every Absent & Half-Day entry</div>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button id="leaveScopeMonthBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">Month</button>
+              <button id="leaveScopeYearBtn" type="button" class="ink-btn ink-btn-sm">All 2027</button>
+            </div>
+          </div>
+
+          <div class="card-pad" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+            <!-- Filters -->
+            <div style="display:flex; gap:6px;">
+              <input id="leaveSearchInput" type="text" placeholder="Search leave notes..." class="ink-input" />
+              <select id="leaveReasonFilter" class="ink-select" style="width:auto;"></select>
+            </div>
+
+            <!-- Leave Reason Breakdown Bar -->
+            <div id="leaveBreakdownWrap" class="ink-box" style="padding:8px 10px;"></div>
+
+            <!-- Timeline List -->
+            <div id="leaveTimelineList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ============================================================
+       MODAL: SENKU'S LAB FOCUS TIMER
+       ============================================================ -->
+  <div id="timerModal" class="modal-backdrop hidden">
+    <div class="ink-card modal-panel">
+      <div class="section-head">
+        <span class="section-title">🧪 SENKU'S LAB FOCUS TIMER</span>
+        <button id="closeTimerBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div class="grid-4" style="gap:6px;">
+          <button type="button" class="ink-btn ink-btn-sm timer-preset" data-min="10">10m</button>
+          <button type="button" class="ink-btn ink-btn-sm timer-preset" data-min="15">15m</button>
+          <button type="button" class="ink-btn ink-btn-sm timer-preset" data-min="25">25m</button>
+          <button type="button" class="ink-btn ink-btn-sm timer-preset" data-min="30">30m</button>
+        </div>
+        <div class="ink-box" style="padding:20px;">
+          <div id="timerDisplay" class="font-mono" style="font-size:48px; font-weight:900;">25:00</div>
+          <div id="timerStatus" class="section-sub">Ready to execute</div>
+        </div>
+        <div style="text-align:left; display:flex; flex-direction:column; gap:6px;">
+          <label class="kpi-label">Auto-Check Protocol at 00:00</label>
+          <select id="timerProtocolSelect" class="ink-select"></select>
+        </div>
+        <div style="display:flex; justify-content:center; gap:10px;">
+          <button id="timerStartBtn" type="button" class="ink-btn ink-btn-primary">▶ Start</button>
+          <button id="timerResetBtn" type="button" class="ink-btn">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: EDIT PROTOCOLS
+       ============================================================ -->
+  <div id="editProtocolsModal" class="modal-backdrop hidden">
+    <div class="ink-card modal-panel" style="max-width:580px;">
+      <div class="section-head">
+        <span class="section-title">✏️ EDIT PROTOCOLS</span>
+        <button id="closeEditProtocolsBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="editProtocolsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="section-title" style="font-size:12px;">Add New Protocol</div>
+          <div style="display:flex; gap:6px;">
+            <input id="newProtoIcon" type="text" value="⭐" maxlength="4" class="ink-input" style="width:52px; text-align:center;" />
+            <input id="newProtoTitle" type="text" placeholder="Title" class="ink-input" />
+            <select id="newProtoCat" class="ink-select" style="width:130px;">
+              <option value="Academics">Academics</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Mind">Mind</option>
+              <option value="Tech">Tech</option>
+              <option value="Discipline">Discipline</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input id="newProtoSub" type="text" placeholder="Short subtitle" class="ink-input" />
+            <button id="addProtoBtn" type="button" class="ink-btn ink-btn-primary">+ Add</button>
+          </div>
+        </div>
+      </div>
+      <div class="section-head" style="border-top:2px solid var(--border-ink); border-bottom:none; border-radius:0 0 14px 14px;">
+        <button id="restoreProtosBtn" type="button" class="ink-btn ink-btn-sm">↺ Restore Default 15</button>
+        <button id="saveEditProtocolsBtn" type="button" class="ink-btn ink-btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: ATTENDANCE CHECK-IN & LEAVE REASON
+       ============================================================ -->
+  <div id="attModal" class="modal-backdrop hidden">
+    <div class="ink-card modal-panel">
+      <div class="section-head">
+        <span id="attModalTitle" class="section-title">🎓 ATTENDANCE CHECK-IN</span>
+        <button id="closeAttModalBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px;">
+          <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="P">✅ Present</button>
+          <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="A">❌ Absent</button>
+          <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="H">🌗 Half</button>
+          <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="N">🏖️ Hol</button>
+          <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="">Clear</button>
+        </div>
+
+        <div id="attReasonSection" style="display:flex; flex-direction:column; gap:8px;">
+          <label class="kpi-label">Leave Reason Tag</label>
+          <div id="attReasonChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          <label class="kpi-label">Detailed Leave Note (Why did you take leave?)</label>
+          <textarea id="attNoteInput" rows="3" class="ink-textarea" placeholder="e.g. Visited home in Hosur / Fever, took rest..."></textarea>
+        </div>
+
+        <button id="saveAttModalBtn" type="button" class="ink-btn ink-btn-primary" style="width:100%; padding:10px;">Save Attendance</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: AUDIO HUB (STARTUP AUDIO + E=mc² AUDIO IN INDEXEDDB)
+       ============================================================ -->
+  <div id="audioModal" class="modal-backdrop hidden">
+    <div class="ink-card modal-panel" style="max-width:560px;">
+      <div class="section-head">
+        <span class="section-title">🎵 AUDIO HUB (PERSISTENT)</span>
+        <button id="closeAudioModalBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-sub">
+          Attach any <strong>.mp3, .wav, .m4a, or .ogg</strong> file—saved persistently in your browser's IndexedDB.
+        </div>
+
+        <!-- Slot 1: Startup / Page Open Audio -->
+        <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="section-title" style="font-size:12px;">🚀 SLOT 1: STARTUP / PAGE OPEN AUDIO</span>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:800; cursor:pointer;">
+              <input id="startupAutoPlayToggle" type="checkbox" checked style="width:15px; height:15px; accent-color:var(--emerald); cursor:pointer;" />
+              Auto-play on open
+            </label>
+          </div>
+          <div id="savedStartupAudioName" class="font-mono" style="font-size:12px; font-weight:800;">None attached yet</div>
+          <input id="startupAudioFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="ink-input" />
+          <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between;">
+            <button id="testStartupAudioBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">▶ Test Startup</button>
+            <button id="clearStartupAudioBtn" type="button" class="ink-btn ink-btn-sm" style="color:var(--crimson);">🗑️ Remove</button>
+          </div>
+        </div>
+
+        <!-- Slot 2: E=mc² Stamp Audio -->
+        <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="section-title" style="font-size:12px;">⚡ SLOT 2: E=mc² STAMP AUDIO</span>
+            <button id="syncAudioBothBtn" type="button" class="ink-btn ink-btn-sm">🔗 Use Same File for Both</button>
+          </div>
+          <div id="savedAudioName" class="font-mono" style="font-size:12px; font-weight:800;">None attached yet</div>
+          <input id="customAudioFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="ink-input" />
+          <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between;">
+            <div style="display:flex; gap:6px;">
+              <button id="testAudioBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">▶ Test E=mc²</button>
+              <button id="previewSynthBtn" type="button" class="ink-btn ink-btn-sm">🔔 Synth Chime</button>
+            </div>
+            <button id="clearAudioBtn" type="button" class="ink-btn ink-btn-sm" style="color:var(--crimson);">🗑️ Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+  <canvas id="playerCardCanvas" width="1040" height="640" class="hidden"></canvas>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============================================================
+         1. CONSTANTS & DEFAULT DATA
+         ============================================================ */
+      const STORAGE_KEY = "shinobi_cmd_center_2027_v1";
+
+      const MONTHS_2027 = [
+        { key: "2027-01", label: "January 2027",   days: 31, boss: "Frost Ronin of Procrastination", icon: "❄️" },
+        { key: "2027-02", label: "February 2027",  days: 28, boss: "Phantom of Distraction",         icon: "👻" },
+        { key: "2027-03", label: "March 2027",     days: 31, boss: "Crimson Oni of Sloth",           icon: "👹" },
+        { key: "2027-04", label: "April 2027",     days: 30, boss: "Tempest Tengu of Doubt",         icon: "🌪️" },
+        { key: "2027-05", label: "May 2027",       days: 31, boss: "Iron Golem of Fatigue",          icon: "🗿" },
+        { key: "2027-06", label: "June 2027",      days: 30, boss: "Solar Serpent of Burnout",       icon: "🐍" },
+        { key: "2027-07", label: "July 2027",      days: 31, boss: "Thunder Raijin of Chaos",        icon: "⚡" },
+        { key: "2027-08", label: "August 2027",    days: 31, boss: "Obsidian Samurai of Excuses",    icon: "⚔️" },
+        { key: "2027-09", label: "September 2027", days: 30, boss: "Shadow Kitsune of Illusion",     icon: "🦊" },
+        { key: "2027-10", label: "October 2027",   days: 31, boss: "Eclipse Wraith of Delay",        icon: "🌑" },
+        { key: "2027-11", label: "November 2027",  days: 30, boss: "Stone Titan of Complacency",     icon: "🌋" },
+        { key: "2027-12", label: "December 2027",  days: 31, boss: "Emperor of Unfinished Goals",    icon: "👑" }
+      ];
+
+      const DEFAULT_PROTOCOLS = [
+        { id: 1,  cat: "Academics",  icon: "📓", title: "Class Notes",               sub: "Review & Organize (20–30 min)" },
+        { id: 2,  cat: "Academics",  icon: "🧠", title: "Deep-Study",                sub: "Core Subject Topic" },
+        { id: 3,  cat: "Academics",  icon: "🔬", title: "Forensic Science",          sub: "Daily Term, Case Study & CJS Update" },
+        { id: 4,  cat: "Fitness",    icon: "🌅", title: "Morning Routine",           sub: "Wake up on schedule" },
+        { id: 5,  cat: "Fitness",    icon: "💪", title: "Workout",                   sub: "30-Min Bodyweight Session" },
+        { id: 6,  cat: "Fitness",    icon: "💧", title: "Water Intake",              sub: "Hit Daily Hydration Target (1–3L)" },
+        { id: 7,  cat: "Fitness",    icon: "🥜", title: "Dry Fruits & Nuts",         sub: "Daily Nutrition Mix" },
+        { id: 8,  cat: "Mind",       icon: "🗣️", title: "Telugu Practice",           sub: "10 Minutes" },
+        { id: 9,  cat: "Mind",       icon: "♟️", title: "Chess",                     sub: "Play or 5 Tactical Puzzles" },
+        { id: 10, cat: "Tech",       icon: "💻", title: "Coding Practice",           sub: "20–30 Minutes" },
+        { id: 11, cat: "Tech",       icon: "🕵️", title: "OSINT & Digital Forensics", sub: "15 Min Basics" },
+        { id: 12, cat: "Discipline", icon: "💰", title: "Expense Logging",           sub: "Daily Treasury Update" },
+        { id: 13, cat: "Discipline", icon: "📈", title: "Trading & Markets",         sub: "Charts & Strategy" },
+        { id: 14, cat: "Discipline", icon: "🎮", title: "Gaming & Screen Limit",     sub: "Under Daily Limit" },
+        { id: 15, cat: "Discipline", icon: "🔐", title: "0411",                      sub: "Personal Protocol" }
+      ];
+
+      const NUT_ITEMS = [
+        { id: "almonds", emoji: "🌰", label: "Almonds" },
+        { id: "walnuts", emoji: "🧠", label: "Walnuts" },
+        { id: "raisins", emoji: "🍇", label: "Raisins" },
+        { id: "dates",   emoji: "🌴", label: "Dates" },
+        { id: "cashews", emoji: "🥜", label: "Cashews/Mix" }
+      ];
+
+      const EXPENSE_CATS = [
+        { id: "Food",      icon: "🍔", label: "Food & Mess",       color: "#ef4444" },
+        { id: "Transit",   icon: "🛵", label: "Rapido & Transit",  color: "#f59e0b" },
+        { id: "College",   icon: "📚", label: "College & Books",   color: "#3b82f6" },
+        { id: "Groceries", icon: "🍎", label: "Groceries & Fruits",color: "#10b981" },
+        { id: "Tech",      icon: "📱", label: "Tech & Data",       color: "#8b5cf6" },
+        { id: "Fun",       icon: "🎮", label: "Fun & Movies",      color: "#ec4899" },
+        { id: "Trading",   icon: "📈", label: "Trading & Savings", color: "#14b8a6" },
+        { id: "Other",     icon: "📦", label: "Other",             color: "#64748b" }
+      ];
+
+      const LEAVE_REASONS = [
+        { id: "Sick",     icon: "🤒", label: "Sick / Medical",    color: "#ef4444" },
+        { id: "Family",   icon: "🏠", label: "Family / Home",     color: "#f59e0b" },
+        { id: "Travel",   icon: "🚆", label: "Travel",            color: "#3b82f6" },
+        { id: "Exam",     icon: "📝", label: "Exam / Study Prep", color: "#8b5cf6" },
+        { id: "Weather",  icon: "🌧️", label: "Weather / Transit", color: "#06b6d4" },
+        { id: "Event",    icon: "🔬", label: "Workshop / Event",  color: "#10b981" },
+        { id: "Personal", icon: "⚡", label: "Personal / Rest",   color: "#ec4899" },
+        { id: "Other",    icon: "📌", label: "Other",             color: "#64748b" }
+      ];
+
+      const SIDE_QUESTS = [
+        "Do 20 pushups right now (+25 XP)",
+        "Zero phone for 30 min during study (+25 XP)",
+        "Solve 1 extra chess mate-in-2 puzzle (+25 XP)",
+        "Speak or write 3 Telugu sentences (+25 XP)",
+        "Review 1 forensic case note in detail (+25 XP)",
+        "10 min full-body stretch before bed (+25 XP)",
+        "Drink an extra 250ml glass of water (+25 XP)"
+      ];
+
+      const MOODS = [
+        { id: 1, emoji: "🔥", label: "Fire" },
+        { id: 2, emoji: "😊", label: "Good" },
+        { id: 3, emoji: "😐", label: "Okay" },
+        { id: 4, emoji: "😴", label: "Low" },
+        { id: 5, emoji: "😫", label: "Tired" }
+      ];
+
+      const SCREEN_HOURS = ["2h", "3h", "4h", "5h", "6h", "7h", "8h", "9+h"];
+      const STAT_CATS = ["Academics", "Fitness", "Mind", "Tech", "Discipline"];
+      const BOSS_MAX_HP = 3000;
+
+      /* ============================================================
+         2. APPLICATION STATE & STORAGE
+         ============================================================ */
+      let store = loadStore();
+      let activeTab = "protocol";
+      let viewMode = "grid";
+      let activeDay = 0; // 0-indexed day within current month
+      let leaveScope = "month"; // "month" | "year"
+      let editingAttDay = 0;
+      let attDraftStatus = "";
+      let attDraftReason = "Sick";
+      let audioCtx = null;
+      let timerTotal = 25 * 60, timerLeft = 25 * 60, timerInt = null, timerRunning = false;
+      let customAudioUrl = null, customAudioEl = null, customAudioName = "", customAudioBlob = null;
+      let startupAudioUrl = null, startupAudioEl = null, startupAudioName = "", startupAudioBlob = null;
+
+      /* ============================================================
+         INDEXEDDB PERSISTENT AUDIO STORAGE (STARTUP + E=mc²)
+         ============================================================ */
+      const AUDIO_DB_NAME = "shinobi_cmd_audio_db";
+      const AUDIO_STORE = "clips";
+
+      function openAudioDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(AUDIO_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(AUDIO_STORE)) {
+              req.result.createObjectStore(AUDIO_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveCustomAudio(file, slotKey = "emc2") {
+        const db = await openAudioDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE, "readwrite");
+          tx.objectStore(AUDIO_STORE).put({ blob: file, name: file.name || "Custom Audio Clip" }, slotKey);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function loadCustomAudio(slotKey = "emc2") {
+        try {
+          const db = await openAudioDB();
+          return new Promise((resolve) => {
+            const tx = db.transaction(AUDIO_STORE, "readonly");
+            const req = tx.objectStore(AUDIO_STORE).get(slotKey);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) { return null; }
+      }
+
+      async function clearCustomAudio(slotKey = "emc2") {
+        try {
+          const db = await openAudioDB();
+          return new Promise((resolve) => {
+            const tx = db.transaction(AUDIO_STORE, "readwrite");
+            tx.objectStore(AUDIO_STORE).delete(slotKey);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      function applyAudioRecord(rec) {
+        if (customAudioEl) { customAudioEl.pause(); customAudioEl = null; }
+        if (customAudioUrl) { URL.revokeObjectURL(customAudioUrl); customAudioUrl = null; }
+        if (rec && rec.blob) {
+          customAudioBlob = rec.blob;
+          customAudioUrl = URL.createObjectURL(rec.blob);
+          customAudioEl = new Audio(customAudioUrl);
+          customAudioName = rec.name || "Custom Audio Clip";
+        } else {
+          customAudioBlob = null;
+          customAudioName = "";
+        }
+        const label = document.getElementById("savedAudioName");
+        if (label) label.textContent = customAudioName ? `🎵 ${customAudioName}` : "None attached yet";
+      }
+
+      function applyStartupAudioRecord(rec) {
+        if (startupAudioEl) { startupAudioEl.pause(); startupAudioEl = null; }
+        if (startupAudioUrl) { URL.revokeObjectURL(startupAudioUrl); startupAudioUrl = null; }
+        if (rec && rec.blob) {
+          startupAudioBlob = rec.blob;
+          startupAudioUrl = URL.createObjectURL(rec.blob);
+          startupAudioEl = new Audio(startupAudioUrl);
+          startupAudioName = rec.name || "Startup Audio Clip";
+        } else {
+          startupAudioBlob = null;
+          startupAudioName = "";
+        }
+        const label = document.getElementById("savedStartupAudioName");
+        if (label) label.textContent = startupAudioName ? `🚀 ${startupAudioName}` : "None attached yet";
+      }
+
+      function attemptStartupAutoPlay() {
+        if (!startupAudioEl || store.startupAutoPlay === false) return;
+        startupAudioEl.currentTime = 0;
+        const playPromise = startupAudioEl.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            const stack = document.getElementById("toastStack");
+            const banner = document.createElement("button");
+            banner.type = "button";
+            banner.className = "toast-item";
+            banner.style.cursor = "pointer";
+            banner.style.background = "var(--ink-primary)";
+            banner.style.color = "var(--bg-surface)";
+            banner.textContent = "🔊 Browser blocked autoplay — click anywhere to play intro audio";
+            stack.appendChild(banner);
+
+            const unlockAndPlay = () => {
+              document.removeEventListener("click", unlockAndPlay);
+              document.removeEventListener("keydown", unlockAndPlay);
+              banner.remove();
+              if (startupAudioEl) {
+                startupAudioEl.currentTime = 0;
+                startupAudioEl.play().catch(() => {});
+              }
+            };
+            document.addEventListener("click", unlockAndPlay, { once: true });
+            document.addEventListener("keydown", unlockAndPlay, { once: true });
+          });
+        }
+      }
+
+      /* ============================================================
+         3. STORAGE, DATA HELPERS & METRICS
+         ============================================================ */
+      function defaultStore() {
+        return {
+          currentMonth: "2027-01",
+          darkMode: false,
+          sfx: true,
+          startupAutoPlay: true,
+          protocols: DEFAULT_PROTOCOLS.map((p) => ({ ...p })),
+          months: {}
+        };
+      }
+
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultStore();
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultStore(),
+            ...parsed,
+            protocols: Array.isArray(parsed.protocols) && parsed.protocols.length
+              ? parsed.protocols
+              : DEFAULT_PROTOCOLS.map((p) => ({ ...p })),
+            months: parsed.months && typeof parsed.months === "object" ? parsed.months : {}
+          };
+        } catch (_) {
+          return defaultStore();
+        }
+      }
+
+      function saveStore() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (_) {}
+      }
+
+      function getMonthMeta(key = store.currentMonth) {
+        return MONTHS_2027.find((m) => m.key === key) || MONTHS_2027[0];
+      }
+
+      function getMonthData(key = store.currentMonth) {
+        const meta = getMonthMeta(key);
+        const days = meta.days;
+        if (!store.months[key]) {
+          store.months[key] = {
+            grid: {},
+            moods: Array(days).fill(0),
+            screenTime: Array(days).fill(-1),
+            notes: Array(days).fill(""),
+            sideQuests: Array(days).fill(false),
+            sideQuestIdx: Array.from({ length: days }, (_, i) => i % SIDE_QUESTS.length),
+            waterTargetL: 3.0,
+            waterMl: Array(days).fill(0),
+            nuts: Array.from({ length: days }, () => ({})),
+            budgetCap: 5000,
+            expenses: [],
+            attendance: {}
+          };
+        }
+        const m = store.months[key];
+        if (!m.grid) m.grid = {};
+        store.protocols.forEach((p) => {
+          if (!Array.isArray(m.grid[p.id]) || m.grid[p.id].length !== days) {
+            const prev = Array.isArray(m.grid[p.id]) ? m.grid[p.id] : [];
+            m.grid[p.id] = Array.from({ length: days }, (_, i) => Boolean(prev[i]));
+          }
+        });
+        if (!Array.isArray(m.moods) || m.moods.length !== days) m.moods = Array(days).fill(0);
+        if (!Array.isArray(m.screenTime) || m.screenTime.length !== days) m.screenTime = Array(days).fill(-1);
+        if (!Array.isArray(m.notes) || m.notes.length !== days) m.notes = Array(days).fill("");
+        if (!Array.isArray(m.sideQuests) || m.sideQuests.length !== days) m.sideQuests = Array(days).fill(false);
+        if (!Array.isArray(m.sideQuestIdx) || m.sideQuestIdx.length !== days) {
+          m.sideQuestIdx = Array.from({ length: days }, (_, i) => i % SIDE_QUESTS.length);
+        }
+        if (!Array.isArray(m.waterMl) || m.waterMl.length !== days) m.waterMl = Array(days).fill(0);
+        if (!Array.isArray(m.nuts) || m.nuts.length !== days) {
+          m.nuts = Array.from({ length: days }, () => ({}));
+        }
+        if (!Array.isArray(m.expenses)) m.expenses = [];
+        if (!m.attendance || typeof m.attendance !== "object") m.attendance = {};
+        if (!m.budgetCap) m.budgetCap = 5000;
+        if (!m.waterTargetL) m.waterTargetL = 3.0;
+        return m;
+      }
+
+      function getProtocolMetrics() {
+        const meta = getMonthMeta();
+        const m = getMonthData();
+        const maxP = Math.max(1, store.protocols.length);
+        const strikeMin = Math.max(1, Math.ceil(maxP * 0.72));
+        const solidMin = Math.max(1, Math.ceil(maxP * 0.45));
+
+        const scores = Array(meta.days).fill(0);
+        let totalChecks = 0;
+        for (let d = 0; d < meta.days; d++) {
+          let s = 0;
+          store.protocols.forEach((p) => {
+            if (m.grid[p.id]?.[d]) s++;
+          });
+          scores[d] = s;
+          totalChecks += s;
+        }
+
+        let strikeDays = 0, perfectDays = 0, curStreak = 0, bestStreak = 0;
+        scores.forEach((s) => {
+          if (s >= strikeMin) {
+            strikeDays++;
+            curStreak++;
+            if (curStreak > bestStreak) bestStreak = curStreak;
+          } else {
+            curStreak = 0;
+          }
+          if (s === maxP) perfectDays++;
+        });
+
+        const sideQuestCount = m.sideQuests.filter(Boolean).length;
+        const combo = Math.min(2.0, 1.0 + curStreak * 0.1);
+        const shields = Math.floor(bestStreak / 7);
+        const totalXP = Math.round((totalChecks * 10 + strikeDays * 25 + sideQuestCount * 25) * combo);
+        const level = Math.floor(totalXP / 150) + 1;
+        const xpInLevel = totalXP % 150;
+        const ranks = ["NOVICE", "GENIN", "CHUNIN", "JONIN", "SHINOBI", "MASTER", "SENKU TIER"];
+        const rank = ranks[Math.min(ranks.length - 1, Math.floor((level - 1) / 3))];
+
+        const bossDmg = totalChecks * 10 + strikeDays * 30 + sideQuestCount * 25;
+        const bossHp = Math.max(0, BOSS_MAX_HP - bossDmg);
+        const bossDefeated = bossHp === 0;
+
+        const catStats = STAT_CATS.map((cat) => {
+          const items = store.protocols.filter((p) => p.cat === cat);
+          if (!items.length) return { cat, pct: 0 };
+          let done = 0;
+          items.forEach((p) => {
+            for (let d = 0; d < meta.days; d++) if (m.grid[p.id]?.[d]) done++;
+          });
+          const activeDays = Math.max(1, scores.filter((s) => s > 0).length);
+          const pct = Math.min(100, Math.round((done / (items.length * activeDays)) * 100));
+          return { cat, pct };
+        });
+
+        const countProto = (id) => (m.grid[id] || []).filter(Boolean).length;
+        const roadmap = [
+          { icon: "🔥", title: "Stone Fire",       desc: "First 10 protocol checks", cur: totalChecks,   req: 10, unlocked: totalChecks >= 10 },
+          { icon: "💧", title: "Revival Fluid",    desc: "7 days hydration hit",     cur: countProto(6), req: 7,  unlocked: countProto(6) >= 7 },
+          { icon: "🥜", title: "Senku Rations",    desc: "7 days dry fruits & nuts", cur: countProto(7), req: 7,  unlocked: countProto(7) >= 7 },
+          { icon: "💻", title: "Vacuum Tube",      desc: "10 coding sessions",       cur: countProto(10),req: 10, unlocked: countProto(10) >= 10 },
+          { icon: "🔬", title: "Forensic Lab",     desc: "10 forensic briefs",       cur: countProto(3), req: 10, unlocked: countProto(3) >= 10 },
+          { icon: "⚔️", title: "Strike Streak",    desc: "5-day Strike Zone streak", cur: bestStreak,    req: 5,  unlocked: bestStreak >= 5 },
+          { icon: "💎", title: "10B% Perfect",     desc: "Hit a full perfect day",   cur: perfectDays,   req: 1,  unlocked: perfectDays >= 1 },
+          { icon: "👑", title: "Kingdom Built",    desc: "Defeat the Monthly Boss",  cur: bossDefeated ? 1 : 0, req: 1, unlocked: bossDefeated }
+        ];
+
+        return {
+          maxP, strikeMin, solidMin, scores, totalChecks, strikeDays,
+          bestStreak, curStreak, combo, shields, totalXP, level, xpInLevel,
+          rank, bossHp, bossDefeated, catStats, roadmap
+        };
+      }
+
+      function getAttendanceStats(scope = "month") {
+        const keys = scope === "year" ? MONTHS_2027.map((m) => m.key) : [store.currentMonth];
+        let P = 0, A = 0, H = 0, N = 0;
+        const leaves = [];
+
+        keys.forEach((k) => {
+          const meta = getMonthMeta(k);
+          const m = getMonthData(k);
+          Object.entries(m.attendance || {}).forEach(([dayStr, rec]) => {
+            if (!rec || !rec.status) return;
+            if (rec.status === "P") P++;
+            else if (rec.status === "A") {
+              A++;
+              leaves.push({ key: k, monthLabel: meta.label, day: Number(dayStr), status: "A", reason: rec.reason || "Other", note: rec.note || "" });
+            } else if (rec.status === "H") {
+              H++;
+              leaves.push({ key: k, monthLabel: meta.label, day: Number(dayStr), status: "H", reason: rec.reason || "Other", note: rec.note || "" });
+            } else if (rec.status === "N") N++;
+          });
+        });
+
+        leaves.sort((a, b) => b.key.localeCompare(a.key) || b.day - a.day);
+        const working = P + A + H;
+        const effectivePresent = P + H * 0.5;
+        const pct = working > 0 ? Math.round((effectivePresent / working) * 100) : 0;
+        return { P, A, H, N, working, effectivePresent, pct, leaves };
+      }
+
+      /* ============================================================
+         4. WEB AUDIO SYNTH FX & TOASTS
+         ============================================================ */
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(freq, dur, type = "sine", vol = 0.08, delay = 0) {
+        if (!store.sfx) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+
+      function playSwish() { playTone(520, 0.07, "triangle", 0.06); }
+      function playCritSlash() { playTone(220, 0.12, "sawtooth", 0.08); playTone(660, 0.16, "triangle", 0.09, 0.06); }
+      function playChime() { playTone(523.25, 0.12, "sine", 0.08, 0); playTone(659.25, 0.12, "sine", 0.08, 0.09); playTone(783.99, 0.22, "sine", 0.09, 0.18); }
+
+      function showToast(msg) {
+        const stack = document.getElementById("toastStack");
+        if (!stack) return;
+        const el = document.createElement("div");
+        el.className = "toast-item";
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      /* ============================================================
+         5. MASTER RENDERER
+         ============================================================ */
+      function renderAll() {
+        const meta = getMonthMeta();
+        if (activeDay >= meta.days) activeDay = meta.days - 1;
+
+        document.body.classList.toggle("dark-mode", Boolean(store.darkMode));
+        document.getElementById("themeToggleBtn").textContent = store.darkMode ? "☀️ Paper Mode" : "🌙 Ink Mode";
+        document.getElementById("sfxToggleBtn").textContent = store.sfx ? "🔊 SFX" : "🔇 SFX Off";
+
+        // Launch Countdown Pill
+        const diffDays = Math.ceil((new Date("2027-01-01T00:00:00") - new Date()) / 86400000);
+        document.getElementById("launchBadge").textContent = diffDays > 0 ? `T-${diffDays} DAYS TO 2027` : "2027 ACTIVE";
+
+        // Header XP & Level
+        const pm = getProtocolMetrics();
+        document.getElementById("levelText").textContent = `LVL ${pm.level}`;
+        document.getElementById("rankBadge").textContent = pm.rank;
+        document.getElementById("xpFill").style.width = `${Math.round((pm.xpInLevel / 150) * 100)}%`;
+        document.getElementById("xpReadout").textContent = `${pm.xpInLevel} / 150 XP (${pm.totalXP})`;
+        document.getElementById("comboReadout").textContent = `⚡ ${pm.combo.toFixed(1)}x · 🛡️ ${pm.shields}`;
+
+        // Populate Day Selectors
+        const dayOpts = Array.from({ length: meta.days }, (_, i) => `<option value="${i}">Day ${i + 1}</option>`).join("");
+        ["fuelDaySelect", "focusDaySelect", "expDaySelect", "attQuickDaySelect"].forEach((id) => {
+          const sel = document.getElementById(id);
+          if (sel) {
+            sel.innerHTML = dayOpts;
+            sel.value = String(activeDay);
+          }
+        });
+
+        // Tabs
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === activeTab);
+        });
+        document.querySelectorAll(".tab-panel").forEach((p) => {
+          p.classList.toggle("hidden", p.id !== `tab-${activeTab}`);
+        });
+
+        renderProtocolTab();
+        renderTreasuryTab();
+        renderAttendanceTab();
+      }
+
+      /* ---------- TAB 1: PROTOCOL HQ ---------- */
+      function renderProtocolTab() {
+        const meta = getMonthMeta();
+        const m = getMonthData();
+        const pm = getProtocolMetrics();
+
+        // Boss Bar
+        document.getElementById("bossIcon").textContent = meta.icon;
+        document.getElementById("bossName").textContent = `${meta.label.split(" ")[0].toUpperCase()} BOSS: ${meta.boss.toUpperCase()}`;
+        document.getElementById("bossHpText").textContent = `${pm.bossHp} / ${BOSS_MAX_HP} HP`;
+        document.getElementById("bossHpFill").style.width = `${Math.round((pm.bossHp / BOSS_MAX_HP) * 100)}%`;
+        document.getElementById("bossDefeatedBadge").classList.toggle("hidden", !pm.bossDefeated);
+
+        // Side Quest
+        const qIdx = m.sideQuestIdx[activeDay] ?? (activeDay % SIDE_QUESTS.length);
+        const qDone = m.sideQuests[activeDay];
+        document.getElementById("sideQuestText").textContent = SIDE_QUESTS[qIdx];
+        const qBtn = document.getElementById("claimQuestBtn");
+        qBtn.textContent = qDone ? "☑ Claimed" : "☐ Claim";
+        qBtn.style.background = qDone ? "var(--strike)" : "var(--bg-surface)";
+        qBtn.style.color = qDone ? "#fff" : "var(--ink-primary)";
+
+        // Hydration Flask
+        const targetMl = (m.waterTargetL || 3.0) * 1000;
+        const curMl = m.waterMl[activeDay] || 0;
+        const pct = Math.min(100, Math.round((curMl / targetMl) * 100));
+        document.getElementById("waterTargetSlider").value = String(m.waterTargetL || 3.0);
+        document.getElementById("waterTargetLabel").textContent = `${(m.waterTargetL || 3.0).toFixed(1)} L`;
+        document.getElementById("waterStatusPill").textContent = `${(curMl / 1000).toFixed(2)}L / ${(targetMl / 1000).toFixed(1)}L (${pct}%)`;
+        const fillH = Math.round((pct / 100) * 114);
+        const topY = 130 - fillH;
+        document.getElementById("flaskLiquidRect").setAttribute("y", String(topY));
+        document.getElementById("flaskLiquidRect").setAttribute("height", String(fillH));
+        document.getElementById("flaskWavePath").setAttribute("d",
+          `M0 ${topY} Q10 ${topY - 4} 20 ${topY} T40 ${topY} T60 ${topY} T80 ${topY} T100 ${topY} T120 ${topY} T140 ${topY} V145 H0 Z`
+        );
+
+        // Dry Fruits & Nuts Pod
+        const dayNuts = m.nuts[activeDay] || {};
+        document.getElementById("nutsGrid").innerHTML = NUT_ITEMS.map((item) => `
+          <button type="button" class="nut-chip ${dayNuts[item.id] ? "active" : ""}" data-nut="${item.id}">
+            <span style="font-size:18px;">${item.emoji}</span>
+            <span>${item.label}</span>
+          </button>
+        `).join("");
+
+        let nutStreak = 0;
+        for (let d = activeDay; d >= 0; d--) {
+          if (Object.values(m.nuts[d] || {}).some(Boolean)) nutStreak++;
+          else break;
+        }
+        document.getElementById("nutsStreakPill").textContent = `🔥 ${nutStreak}d Streak`;
+
+        // View Toggle
+        document.getElementById("viewGridBtn").classList.toggle("ink-btn-primary", viewMode === "grid");
+        document.getElementById("viewFocusBtn").classList.toggle("ink-btn-primary", viewMode === "focus");
+        document.getElementById("gridViewContainer").classList.toggle("hidden", viewMode !== "grid");
+        document.getElementById("focusViewContainer").classList.toggle("hidden", viewMode !== "focus");
+        document.getElementById("protocolHeading").textContent = `⚔️ DAILY PROTOCOLS (${pm.maxP} TASKS)`;
+
+        if (viewMode === "grid") renderProtocolGrid(meta, m, pm);
+        else renderFocusView(m, pm);
+
+        renderProgressChart(meta, pm);
+        renderRadarChart(pm);
+        renderRoadmap(pm);
+      }
+
+      function renderProtocolGrid(meta, m, pm) {
+        let head = `<th class="sticky-col" style="padding:10px 12px; font-size:11px; font-weight:900;">PROTOCOL</th>`;
+        for (let d = 0; d < meta.days; d++) {
+          head += `<th class="font-mono" style="text-align:center; padding:6px 2px; font-size:11px; font-weight:900; ${d === activeDay ? "background:var(--bg-muted);" : ""}">${d + 1}</th>`;
+        }
+        document.getElementById("protocolHeadRow").innerHTML = head;
+
+        document.getElementById("protocolBodyRows").innerHTML = store.protocols.map((p, idx) => {
+          let cells = `<td class="sticky-col" style="padding:7px 12px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span>${p.icon}</span>
+              <div>
+                <div style="font-size:12px; font-weight:800;">${idx + 1}. ${p.title}</div>
+                <div style="font-size:10px; color:var(--ink-secondary);">${p.sub}</div>
+              </div>
+            </div>
+          </td>`;
+          for (let d = 0; d < meta.days; d++) {
+            const c = Boolean(m.grid[p.id]?.[d]);
+            cells += `<td style="text-align:center; padding:4px 2px;">
+              <button type="button" class="cell-btn ${c ? "checked" : ""}" data-pid="${p.id}" data-day="${d}">${c ? "✓" : ""}</button>
+            </td>`;
+          }
+          return `<tr>${cells}</tr>`;
+        }).join("");
+
+        let tot = `<td class="sticky-col" style="padding:8px 12px; font-size:11px; font-weight:900; background:var(--bg-muted);">TOTAL SCORE / ${pm.maxP}</td>`;
+        let stp = `<td class="sticky-col" style="padding:6px 12px; font-size:10px; font-weight:800; color:var(--ink-secondary);">HANKO STAMP</td>`;
+        for (let d = 0; d < meta.days; d++) {
+          const s = pm.scores[d];
+          const col = s >= pm.strikeMin ? "var(--strike)" : s >= pm.solidMin ? "var(--solid)" : s > 0 ? "var(--warm)" : "var(--ink-secondary)";
+          tot += `<td class="font-mono" style="text-align:center; padding:6px 2px; font-size:11px; font-weight:900; color:${col};">${s}</td>`;
+          const badge = s === pm.maxP ? `<span class="hanko-stamp hanko-stamp-10b">10B%</span>` : s >= pm.strikeMin ? `<span class="hanko-stamp">CLR</span>` : `<span style="opacity:0.25;">·</span>`;
+          stp += `<td style="text-align:center; padding:4px 1px;">${badge}</td>`;
+        }
+        document.getElementById("protocolTotalRow").innerHTML = tot;
+        document.getElementById("protocolStampRow").innerHTML = stp;
+      }
+
+      function renderFocusView(m, pm) {
+        const s = pm.scores[activeDay];
+        document.getElementById("focusScoreBadge").textContent = `${s} / ${pm.maxP}`;
+        document.getElementById("focusStampSlot").innerHTML = s === pm.maxP
+          ? `<span class="hanko-stamp hanko-stamp-10b" style="font-size:10px; padding:3px 6px;">10B%</span>`
+          : s >= pm.strikeMin ? `<span class="hanko-stamp" style="font-size:10px; padding:3px 6px;">CLEARED</span>` : "";
+
+        document.getElementById("focusCardsGrid").innerHTML = STAT_CATS.map((cat) => {
+          const items = store.protocols.filter((p) => p.cat === cat);
+          if (!items.length) return "";
+          return `<div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="kpi-label">${cat}</div>
+            ${items.map((p) => {
+              const c = Boolean(m.grid[p.id]?.[activeDay]);
+              return `<button type="button" class="ink-btn ${c ? "ink-btn-primary" : ""}" data-focus-pid="${p.id}" style="justify-content:space-between; width:100%; padding:10px 12px;">
+                <span style="display:flex; align-items:center; gap:8px; text-align:left;">
+                  <span>${p.icon}</span>
+                  <span><div style="font-size:12px;">${p.title}</div><div style="font-size:10px; opacity:0.75;">${p.sub}</div></span>
+                </span>
+                <span class="font-mono">${c ? "✓" : "○"}</span>
+              </button>`;
+            }).join("")}
+          </div>`;
+        }).join("");
+
+        document.getElementById("focusMoodRow").innerHTML = MOODS.map((mo) => `
+          <button type="button" class="ink-btn ink-btn-sm ${m.moods[activeDay] === mo.id ? "ink-btn-primary" : ""}" data-mood="${mo.id}" style="flex-direction:column; padding:6px 2px;">
+            <span style="font-size:16px;">${mo.emoji}</span>
+            <span style="font-size:9px;">${mo.label}</span>
+          </button>
+        `).join("");
+
+        document.getElementById("focusScreenRow").innerHTML = SCREEN_HOURS.map((h, i) => `
+          <button type="button" class="ink-btn ink-btn-sm ${m.screenTime[activeDay] === i ? "ink-btn-primary" : ""}" data-st="${i}">${h}</button>
+        `).join("");
+
+        document.getElementById("focusJournalInput").value = m.notes[activeDay] || "";
+      }
+
+      function renderProgressChart(meta, pm) {
+        const active = pm.scores.filter((s) => s > 0);
+        const avg = active.length ? (active.reduce((a, b) => a + b, 0) / active.length).toFixed(1) : "0.0";
+        document.getElementById("avgScorePill").textContent = `Avg: ${avg} / ${pm.maxP}`;
+
+        const W = 860, H = 220, pL = 42, pR = 16, pT = 16, pB = 26;
+        const gx = (i) => pL + (i / (meta.days - 1)) * (W - pL - pR);
+        const gy = (v) => pT + ((pm.maxP - v) / Math.max(1, pm.maxP - 1)) * (H - pT - pB);
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto">`;
+        for (let v = 1; v <= pm.maxP; v += 2) {
+          svg += `<text x="26" y="${gy(v) + 3}" text-anchor="end" font-size="9" font-weight="800" fill="var(--ink-secondary)">${v}</text>`;
+        }
+        for (let d = 0; d < meta.days; d++) {
+          svg += `<text x="${gx(d)}" y="${H - 8}" text-anchor="middle" font-size="9" font-weight="800" fill="var(--ink-secondary)">${d + 1}</text>`;
+          for (let v = 1; v <= pm.maxP; v += 2) {
+            svg += `<circle cx="${gx(d)}" cy="${gy(v)}" r="1.2" fill="var(--ink-secondary)" fill-opacity="0.25" />`;
+          }
+        }
+        const pts = pm.scores.map((s, d) => s > 0 ? { x: gx(d), y: gy(s), s } : null).filter(Boolean);
+        if (pts.length > 1) {
+          svg += `<polyline points="${pts.map((p) => `${p.x},${p.y}`).join(" ")}" fill="none" stroke="var(--ink-primary)" stroke-width="2.2" />`;
+        }
+        pts.forEach((p) => {
+          const col = p.s >= pm.strikeMin ? "var(--strike)" : p.s >= pm.solidMin ? "var(--solid)" : "var(--warm)";
+          svg += `<circle cx="${p.x}" cy="${p.y}" r="5" fill="${col}" stroke="var(--bg-surface)" stroke-width="1.8" />`;
+        });
+        svg += `</svg>`;
+        document.getElementById("progressSvgWrap").innerHTML = svg;
+      }
+
+      function renderRadarChart(pm) {
+        const avg = Math.round(pm.catStats.reduce((a, b) => a + b.pct, 0) / pm.catStats.length);
+        document.getElementById("radarSyncPill").textContent = `${avg}% Sync`;
+        const S = 260, cx = 130, cy = 134, R = 84;
+        const pt = (i, r) => {
+          const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+          return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+        };
+        let svg = `<svg viewBox="0 0 ${S} ${S}" width="100%" height="auto">`;
+        [0.25, 0.5, 0.75, 1].forEach((lv) => {
+          svg += `<polygon points="${[0,1,2,3,4].map((i) => { const p = pt(i, R * lv); return `${p.x},${p.y}`; }).join(" ")}" fill="none" stroke="var(--ink-secondary)" stroke-opacity="0.28" />`;
+        });
+        pm.catStats.forEach((st, i) => {
+          const o = pt(i, R), l = pt(i, R + 22);
+          svg += `<line x1="${cx}" y1="${cy}" x2="${o.x}" y2="${o.y}" stroke="var(--ink-secondary)" stroke-opacity="0.25" />`;
+          svg += `<text x="${l.x}" y="${l.y + 3}" text-anchor="middle" font-size="9" font-weight="900" fill="var(--ink-primary)">${st.cat.toUpperCase()} ${st.pct}%</text>`;
+        });
+        const poly = pm.catStats.map((st, i) => { const p = pt(i, R * Math.max(0.08, st.pct / 100)); return `${p.x},${p.y}`; }).join(" ");
+        svg += `<polygon points="${poly}" fill="var(--emerald)" fill-opacity="0.3" stroke="var(--emerald)" stroke-width="2.4" />`;
+        svg += `</svg>`;
+        document.getElementById("radarSvgWrap").innerHTML = svg;
+      }
+
+      function renderRoadmap(pm) {
+        const count = pm.roadmap.filter((n) => n.unlocked).length;
+        document.getElementById("roadmapPill").textContent = `${count} / ${pm.roadmap.length} Crafted`;
+        document.getElementById("roadmapGrid").innerHTML = pm.roadmap.map((n) => `
+          <div class="roadmap-node ${n.unlocked ? "unlocked" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:18px;">${n.icon}</span>
+              <span class="font-mono" style="font-size:9px; font-weight:900; color:${n.unlocked ? "var(--emerald)" : "var(--ink-secondary)"};">${n.unlocked ? "CRAFTED" : `${Math.min(n.cur, n.req)}/${n.req}`}</span>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:900;">${n.title}</div>
+              <div style="font-size:9px; color:var(--ink-secondary);">${n.desc}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      /* ---------- TAB 2: TREASURY (EXPENSES) ---------- */
+      function renderTreasuryTab() {
+        const meta = getMonthMeta();
+        const m = getMonthData();
+        const cap = Math.max(100, Number(m.budgetCap) || 5000);
+        document.getElementById("budgetCapInput").value = String(cap);
+
+        const totalSpent = m.expenses.reduce((a, e) => a + Number(e.amount), 0);
+        const remaining = cap - totalSpent;
+        const pct = Math.min(100, Math.round((totalSpent / cap) * 100));
+        const daysLeft = Math.max(1, meta.days - activeDay);
+        const safeDaily = Math.max(0, Math.round(remaining / daysLeft));
+        const todaySpend = m.expenses.filter((e) => e.day === activeDay + 1).reduce((a, e) => a + Number(e.amount), 0);
+
+        const bar = document.getElementById("vaultBarFill");
+        bar.style.width = `${pct}%`;
+        bar.style.background = pct >= 90 ? "var(--crimson)" : pct >= 65 ? "var(--solid)" : "var(--strike)";
+
+        document.getElementById("kpiTotalSpent").textContent = `₹${totalSpent.toLocaleString("en-IN")}`;
+        const remEl = document.getElementById("kpiRemaining");
+        remEl.textContent = `${remaining < 0 ? "-" : ""}₹${Math.abs(remaining).toLocaleString("en-IN")}`;
+        remEl.style.color = remaining < 0 ? "var(--crimson)" : "var(--strike)";
+        document.getElementById("kpiSafeDaily").textContent = `₹${safeDaily.toLocaleString("en-IN")}`;
+        document.getElementById("kpiTodaySpend").textContent = `₹${todaySpend.toLocaleString("en-IN")}`;
+
+        // Payment mode split
+        const modes = { UPI: 0, Cash: 0, Card: 0 };
+        m.expenses.forEach((e) => { modes[e.mode] = (modes[e.mode] || 0) + Number(e.amount); });
+        document.getElementById("paymentSplitPills").innerHTML = Object.entries(modes).map(([k, v]) =>
+          `<span class="pill font-mono">${k}: ₹${v.toLocaleString("en-IN")}</span>`
+        ).join("");
+
+        // Category Donut Chart
+        const byCat = EXPENSE_CATS.map((c) => ({
+          ...c,
+          total: m.expenses.filter((e) => e.cat === c.id).reduce((a, e) => a + Number(e.amount), 0)
+        })).filter((c) => c.total > 0);
+
+        const r = 64, circ = 2 * Math.PI * r;
+        let offset = 0;
+        let donut = `<svg viewBox="0 0 160 160" width="160" height="160">
+          <circle cx="80" cy="80" r="${r}" fill="none" stroke="var(--bg-muted)" stroke-width="22" />`;
+        byCat.forEach((c) => {
+          const frac = totalSpent > 0 ? c.total / totalSpent : 0;
+          const dash = frac * circ;
+          donut += `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${c.color}" stroke-width="22"
+            stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)" />`;
+          offset += dash;
+        });
+        donut += `<text x="80" y="78" text-anchor="middle" font-size="11" font-weight="900" fill="var(--ink-secondary)">SPENT</text>
+          <text x="80" y="94" text-anchor="middle" font-size="14" font-weight="900" fill="var(--ink-primary)">₹${totalSpent}</text></svg>`;
+        document.getElementById("expenseDonutWrap").innerHTML = donut;
+
+        document.getElementById("expenseLegendWrap").innerHTML = byCat.length
+          ? byCat.map((c) => `<div style="display:flex; justify-content:space-between; align-items:center;">
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c.color};margin-right:6px;"></span>${c.icon} ${c.label}</span>
+              <span class="font-mono">₹${c.total} (${Math.round((c.total / totalSpent) * 100)}%)</span>
+            </div>`).join("")
+          : `<div class="section-sub">Log expenses to see category breakdown.</div>`;
+
+        // Daily Spend Bar Chart
+        const daily = Array(meta.days).fill(0);
+        m.expenses.forEach((e) => { if (e.day >= 1 && e.day <= meta.days) daily[e.day - 1] += Number(e.amount); });
+        const dailyCap = cap / meta.days;
+        const maxVal = Math.max(dailyCap * 1.4, ...daily, 100);
+        const bw = 540, bh = 120;
+        const capY = bh - 18 - (dailyCap / maxVal) * (bh - 28);
+        let bSvg = `<svg viewBox="0 0 ${bw} ${bh}" width="100%" height="auto">
+          <line x1="0" y1="${capY}" x2="${bw}" y2="${capY}" stroke="var(--crimson)" stroke-dasharray="4 3" stroke-width="1.2" />`;
+        const step = bw / meta.days;
+        daily.forEach((v, i) => {
+          const h = (v / maxVal) * (bh - 28);
+          const col = v > dailyCap ? "var(--crimson)" : "var(--emerald)";
+          bSvg += `<rect x="${i * step + 2}" y="${bh - 18 - h}" width="${Math.max(4, step - 4)}" height="${h}" rx="2" fill="${col}" />`;
+          if ((i + 1) % 3 === 1) bSvg += `<text x="${i * step + step / 2}" y="${bh - 4}" text-anchor="middle" font-size="8" font-weight="800" fill="var(--ink-secondary)">${i + 1}</text>`;
+        });
+        bSvg += `</svg>`;
+        document.getElementById("expenseBarWrap").innerHTML = bSvg;
+
+        // Ledger
+        const q = (document.getElementById("expSearchInput").value || "").toLowerCase();
+        const fCat = document.getElementById("expFilterCat").value || "ALL";
+        const fMode = document.getElementById("expFilterMode").value || "ALL";
+        const filtered = m.expenses.filter((e) =>
+          (fCat === "ALL" || e.cat === fCat) &&
+          (fMode === "ALL" || e.mode === fMode) &&
+          (!q || (e.note || "").toLowerCase().includes(q))
+        ).sort((a, b) => b.day - a.day || b.id - a.id);
+
+        document.getElementById("expenseLedgerList").innerHTML = filtered.length
+          ? filtered.map((e) => {
+              const c = EXPENSE_CATS.find((x) => x.id === e.cat) || EXPENSE_CATS[7];
+              return `<div class="ledger-row">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:18px;">${c.icon}</span>
+                  <div>
+                    <div style="font-size:12px; font-weight:800;">${e.note || c.label}</div>
+                    <div style="font-size:10px; color:var(--ink-secondary);">Day ${e.day} · ${c.label} · ${e.mode}</div>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span class="font-mono" style="font-size:13px; font-weight:900;">₹${Number(e.amount).toLocaleString("en-IN")}</span>
+                  <button type="button" class="ink-btn ink-btn-sm" data-del-exp="${e.id}" style="color:var(--crimson);">✕</button>
+                </div>
+              </div>`;
+            }).join("")
+          : `<div class="card-pad section-sub" style="text-align:center;">No expenses logged matching these filters.</div>`;
+      }
+
+      /* ---------- TAB 3: ATTENDANCE LOG ---------- */
+      function renderAttendanceTab() {
+        const meta = getMonthMeta();
+        const m = getMonthData();
+        const st = getAttendanceStats("month");
+
+        // Circular Gauge (85% Shield)
+        const r = 42, circ = 2 * Math.PI * r;
+        const dash = (st.pct / 100) * circ;
+        const col = st.working === 0 ? "var(--slate)" : st.pct >= 85 ? "var(--strike)" : "var(--crimson)";
+        const markerAngle = (-90 + 0.85 * 360) * (Math.PI / 180);
+        const mx1 = 55 + (r - 7) * Math.cos(markerAngle), my1 = 55 + (r - 7) * Math.sin(markerAngle);
+        const mx2 = 55 + (r + 7) * Math.cos(markerAngle), my2 = 55 + (r + 7) * Math.sin(markerAngle);
+        document.getElementById("attGaugeWrap").innerHTML = `
+          <svg viewBox="0 0 110 110" width="110" height="110">
+            <circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--bg-muted)" stroke-width="11" />
+            <circle cx="55" cy="55" r="${r}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round"
+              stroke-dasharray="${dash} ${circ - dash}" transform="rotate(-90 55 55)" />
+            <line x1="${mx1}" y1="${my1}" x2="${mx2}" y2="${my2}" stroke="var(--border-ink)" stroke-width="2.5" stroke-linecap="round" />
+            <text x="55" y="60" text-anchor="middle" font-size="20" font-weight="900" fill="var(--ink-primary)">${st.pct}%</text>
+          </svg>`;
+
+        const zone = document.getElementById("attZoneBadge");
+        const calc = document.getElementById("attSmartCalc");
+        if (st.working === 0) {
+          zone.textContent = "NO DATA YET"; zone.style.background = "var(--bg-muted)"; zone.style.color = "var(--ink-primary)";
+          calc.textContent = "Mark your daily attendance below to activate the 85% Shield.";
+        } else if (st.pct >= 85) {
+          zone.textContent = "SHIELD INTACT (≥85%)";
+          zone.style.background = "var(--strike)"; zone.style.color = "#fff";
+          const safeBunks = Math.max(0, Math.floor((st.effectivePresent / 0.85) - st.working));
+          calc.textContent = `You can safely take ${safeBunks} leave${safeBunks === 1 ? "" : "s"} and stay ≥ 85%.`;
+        } else {
+          zone.textContent = "SHIELD BREACHED (<85%)"; zone.style.background = "var(--crimson)"; zone.style.color = "#fff";
+          const needed = Math.max(1, Math.ceil((0.85 * st.working - st.effectivePresent) / 0.15));
+          calc.textContent = `Attend the next ${needed} consecutive class day${needed === 1 ? "" : "s"} to restore 85% Shield.`;
+        }
+
+        document.getElementById("attSummaryPills").innerHTML = `
+          <span class="pill font-mono">Working: ${st.working}</span>
+          <span class="pill font-mono" style="border-color:var(--strike);">Present: ${st.P}</span>
+          <span class="pill font-mono" style="border-color:var(--crimson);">Absent: ${st.A}</span>
+          <span class="pill font-mono" style="border-color:var(--solid);">Half-Day: ${st.H}</span>
+          <span class="pill font-mono">Holidays: ${st.N}</span>
+        `;
+
+        // Calendar Grid (Mon-Sun alignment)
+        document.getElementById("attCalTitle").textContent = `📅 ${meta.label.toUpperCase()} CALENDAR`;
+        const firstDay = new Date(`${meta.key}-01T00:00:00`).getDay(); // 0=Sun..6=Sat
+        const pad = firstDay === 0 ? 6 : firstDay - 1;
+        let calHtml = "";
+        for (let i = 0; i < pad; i++) calHtml += `<div class="cal-day empty"></div>`;
+        for (let d = 1; d <= meta.days; d++) {
+          const rec = m.attendance[String(d)];
+          const rObj = rec?.reason ? LEAVE_REASONS.find((x) => x.id === rec.reason) : null;
+          calHtml += `<button type="button" class="cal-day" data-att-day="${d}">
+            <div style="display:flex; justify-content:space-between; width:100%;">
+              <span class="font-mono" style="font-size:11px; font-weight:900;">${d}</span>
+              ${rObj ? `<span style="font-size:12px;" title="${rObj.label}">${rObj.icon}</span>` : ""}
+            </div>
+            <div style="display:flex; justify-content:flex-end; width:100%;">
+              ${rec?.status ? `<span class="att-badge att-${rec.status}">${rec.status}</span>` : `<span style="font-size:10px; opacity:0.3;">+</span>`}
+            </div>
+          </button>`;
+        }
+        document.getElementById("attCalendarGrid").innerHTML = calHtml;
+
+        // Leave Vault & Reason Inspector
+        document.getElementById("leaveScopeMonthBtn").classList.toggle("ink-btn-primary", leaveScope === "month");
+        document.getElementById("leaveScopeYearBtn").classList.toggle("ink-btn-primary", leaveScope === "year");
+
+        const vaultStats = getAttendanceStats(leaveScope);
+        const q = (document.getElementById("leaveSearchInput").value || "").toLowerCase();
+        const rFilt = document.getElementById("leaveReasonFilter").value || "ALL";
+        const filteredLeaves = vaultStats.leaves.filter((l) =>
+          (rFilt === "ALL" || l.reason === rFilt) &&
+          (!q || (l.note || "").toLowerCase().includes(q) || (l.reason || "").toLowerCase().includes(q))
+        );
+
+        // Breakdown Bar
+        const counts = {};
+        vaultStats.leaves.forEach((l) => { const rId = l.reason || "Other"; counts[rId] = (counts[rId] || 0) + 1; });
+        const totalL = vaultStats.leaves.length;
+        document.getElementById("leaveBreakdownWrap").innerHTML = totalL
+          ? `<div class="kpi-label" style="margin-bottom:5px;">Leave Reason Breakdown (${totalL} total)</div>
+             <div style="display:flex; height:10px; border-radius:999px; overflow:hidden; border:1px solid var(--border-ink); margin-bottom:6px;">
+               ${Object.entries(counts).map(([id, cnt]) => {
+                 const ro = LEAVE_REASONS.find((x) => x.id === id) || LEAVE_REASONS[7];
+                 return `<div style="width:${(cnt / totalL) * 100}%; background:${ro.color};" title="${ro.label}: ${cnt}"></div>`;
+               }).join("")}
+             </div>
+             <div style="display:flex; flex-wrap:wrap; gap:6px; font-size:10px; font-weight:800;">
+               ${Object.entries(counts).map(([id, cnt]) => {
+                 const ro = LEAVE_REASONS.find((x) => x.id === id) || LEAVE_REASONS[7];
+                 return `<span>${ro.icon} ${ro.label}: ${cnt}</span>`;
+               }).join("")}
+             </div>`
+          : `<div class="section-sub">Zero leaves recorded in this scope! 🔥</div>`;
+
+        document.getElementById("leaveTimelineList").innerHTML = filteredLeaves.length
+          ? filteredLeaves.map((l) => {
+              const ro = LEAVE_REASONS.find((x) => x.id === l.reason) || LEAVE_REASONS[7];
+              const dt = new Date(`${l.key}-${String(l.day).padStart(2, "0")}T00:00:00`);
+              const weekday = dt.toLocaleDateString("en-US", { weekday: "short" });
+              return `<div class="ink-box" style="padding:10px 12px; display:flex; flex-direction:column; gap:5px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <span class="font-mono" style="font-size:11px; font-weight:900;">${weekday}, ${l.monthLabel.split(" ")[0]} ${l.day}, 2027</span>
+                  <span class="att-badge att-${l.status}">${l.status === "A" ? "ABSENT" : "HALF-DAY"}</span>
+                </div>
+                <div><span class="pill" style="border-color:${ro.color};">${ro.icon} ${ro.label}</span></div>
+                <div style="font-size:12px; font-weight:600; color:var(--ink-secondary);">${l.note ? l.note : "No note added."}</div>
+              </div>`;
+            }).join("")
+          : `<div class="section-sub" style="text-align:center; padding:16px;">No leave records match your filter.</div>`;
+      }
+
+      /* ============================================================
+         6. CORE ACTIONS & SYNC LOGIC
+         ============================================================ */
+      function toggleProtocol(pid, dIdx) {
+        const m = getMonthData();
+        const pmBefore = getProtocolMetrics();
+        const prevScore = pmBefore.scores[dIdx];
+        m.grid[pid][dIdx] = !m.grid[pid][dIdx];
+        saveStore();
+        const pmAfter = getProtocolMetrics();
+        const newScore = pmAfter.scores[dIdx];
+        renderAll();
+
+        if (m.grid[pid][dIdx]) {
+          if (newScore === pmAfter.maxP && prevScore < pmAfter.maxP) {
+            playChime(); triggerBossFX("10B% PERFECT!", true);
+            showToast(`🔥 Day ${dIdx + 1}: ${pmAfter.maxP}/${pmAfter.maxP} — 10 BILLION PERCENT!`);
+          } else if (newScore === pmAfter.strikeMin && prevScore < pmAfter.strikeMin) {
+            playCritSlash(); triggerBossFX("-30 CRIT HIT!", true);
+            showToast(`⚔️ Day ${dIdx + 1}: STRIKE ZONE! +30 Boss CRIT!`);
+          } else {
+            playSwish(); triggerBossFX("-10 DMG", false);
+          }
+        }
+      }
+
+      function triggerBossFX(text, shake) {
+        const card = document.getElementById("bossCard");
+        if (!card) return;
+        if (shake) { card.classList.remove("animate-crit-shake"); void card.offsetWidth; card.classList.add("animate-crit-shake"); }
+        const pop = document.createElement("div");
+        pop.className = "dmg-popup"; pop.textContent = text;
+        card.appendChild(pop);
+        setTimeout(() => pop.remove(), 880);
+      }
+
+      function adjustWater(deltaMl) {
+        const m = getMonthData();
+        const targetMl = (m.waterTargetL || 3.0) * 1000;
+        m.waterMl[activeDay] = Math.max(0, (m.waterMl[activeDay] || 0) + deltaMl);
+        const reached = m.waterMl[activeDay] >= targetMl;
+        if (m.grid[6]) m.grid[6][activeDay] = reached;
+        saveStore();
+        renderAll();
+        playSwish();
+        if (reached && deltaMl > 0) showToast("💧 Hydration target reached! Protocol #6 auto-checked!");
+      }
+
+      function openAttModal(dayNum, presetStatus = null) {
+        editingAttDay = dayNum;
+        const meta = getMonthMeta();
+        const m = getMonthData();
+        const existing = m.attendance[String(dayNum)] || { status: "", reason: "Sick", note: "" };
+        attDraftStatus = presetStatus !== null ? presetStatus : existing.status;
+        attDraftReason = existing.reason || "Sick";
+        document.getElementById("attModalTitle").textContent = `🎓 ${meta.label.split(" ")[0].toUpperCase()} ${dayNum}, 2027`;
+        document.getElementById("attNoteInput").value = existing.note || "";
+        refreshAttModalUI();
+        document.getElementById("attModal").classList.remove("hidden");
+      }
+
+      function refreshAttModalUI() {
+        document.querySelectorAll(".att-status-opt").forEach((b) => {
+          b.classList.toggle("ink-btn-primary", b.dataset.st === attDraftStatus);
+        });
+        const showReason = attDraftStatus === "A" || attDraftStatus === "H";
+        document.getElementById("attReasonSection").classList.toggle("hidden", !showReason);
+        document.getElementById("attReasonChips").innerHTML = LEAVE_REASONS.map((r) => `
+          <button type="button" class="ink-btn ink-btn-sm ${attDraftReason === r.id ? "ink-btn-primary" : ""}" data-reason-pick="${r.id}">${r.icon} ${r.label}</button>
+        `).join("");
+      }
+
+      function exportPlayerCardPNG() {
+        const canvas = document.getElementById("playerCardCanvas");
+        const ctx = canvas.getContext("2d");
+        const pm = getProtocolMetrics();
+        const att = getAttendanceStats("month");
+        const m = getMonthData();
+        const meta = getMonthMeta();
+        const spent = m.expenses.reduce((a, e) => a + Number(e.amount), 0);
+        const W = canvas.width, H = canvas.height;
+
+        ctx.fillStyle = "#f4f1e8"; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#141418"; ctx.lineWidth = 8; ctx.strokeRect(18, 18, W - 36, H - 36);
+        ctx.lineWidth = 2; ctx.strokeRect(30, 30, W - 60, H - 60);
+
+        ctx.fillStyle = "#141418"; ctx.font = "900 34px Impact, sans-serif";
+        ctx.fillText("IT'S NOT OVER UNTIL I WIN", 52, 84);
+        ctx.fillStyle = "#58544b"; ctx.font = "700 15px monospace";
+        ctx.fillText(`2027 COMMAND CENTER · ${meta.label.toUpperCase()}`, 52, 112);
+
+        // E=mc² Stamp
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(W - 196, 46, 142, 68);
+        ctx.strokeStyle = "#141418"; ctx.lineWidth = 3; ctx.strokeRect(W - 196, 46, 142, 68);
+        ctx.fillStyle = "#141418"; ctx.font = "900 26px Impact, sans-serif"; ctx.fillText("E=mc²", W - 166, 82);
+        ctx.fillStyle = "#10b981"; ctx.font = "800 11px monospace"; ctx.fillText("10 BILLION %", W - 168, 102);
+
+        const box = (x, y, w, h, lbl, val, col) => {
+          ctx.fillStyle = "#fff"; ctx.fillRect(x, y, w, h);
+          ctx.strokeStyle = "#141418"; ctx.lineWidth = 2.5; ctx.strokeRect(x, y, w, h);
+          ctx.fillStyle = "#58544b"; ctx.font = "800 11px monospace"; ctx.fillText(lbl, x + 14, y + 24);
+          ctx.fillStyle = col || "#141418"; ctx.font = "900 22px system-ui, sans-serif"; ctx.fillText(val, x + 14, y + 54);
+        };
+        box(52, 150, 220, 74, "RANK & LEVEL", `${pm.rank} · LVL ${pm.level}`);
+        box(288, 150, 220, 74, "TOTAL XP", `${pm.totalXP} XP (${pm.combo.toFixed(1)}x)`, "#16a34a");
+        box(52, 240, 220, 74, "ATTENDANCE (85%)", `${att.pct}% (${att.P}P / ${att.A}A)`, att.pct >= 85 ? "#16a34a" : "#dc2626");
+        box(288, 240, 220, 74, "TREASURY SPENT", `₹${spent.toLocaleString("en-IN")}`, "#0ea5e9");
+        box(52, 330, 456, 78, `BOSS: ${meta.boss.toUpperCase()}`, pm.bossDefeated ? "BOSS DEFEATED!" : `${pm.bossHp} / ${BOSS_MAX_HP} HP LEFT`, pm.bossDefeated ? "#16a34a" : "#dc2626");
+
+        // Radar on right
+        const cx = 770, cy = 360, R = 135;
+        const pt = (i, r) => ({ x: cx + r * Math.cos(-Math.PI / 2 + (i * 2 * Math.PI) / 5), y: cy + r * Math.sin(-Math.PI / 2 + (i * 2 * Math.PI) / 5) });
+        [0.25, 0.5, 0.75, 1].forEach((lv) => {
+          ctx.beginPath();
+          for (let i = 0; i < 5; i++) { const p = pt(i, R * lv); i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }
+          ctx.closePath(); ctx.strokeStyle = "rgba(88,84,75,0.3)"; ctx.lineWidth = 1.5; ctx.stroke();
+        });
+        ctx.beginPath();
+        pm.catStats.forEach((st, i) => { const p = pt(i, R * Math.max(0.1, st.pct / 100)); i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); });
+        ctx.closePath(); ctx.fillStyle = "rgba(16,185,129,0.32)"; ctx.fill(); ctx.strokeStyle = "#10b981"; ctx.lineWidth = 3; ctx.stroke();
+
+        const a = document.createElement("a");
+        a.download = `command-center-${store.currentMonth}.png`;
+        a.href = canvas.toDataURL("image/png");
+        document.body.appendChild(a); a.click(); a.remove();
+        playChime(); showToast("🎴 Player Card PNG downloaded!");
+      }
+
+      function copyForGemini() {
+        const meta = getMonthMeta();
+        const m = getMonthData();
+        const pm = getProtocolMetrics();
+        const att = getAttendanceStats("month");
+        const spent = m.expenses.reduce((a, e) => a + Number(e.amount), 0);
+        const cap = Number(m.budgetCap) || 5000;
+        const waterDays = (m.grid[6] || []).filter(Boolean).length;
+        const nutsDays = (m.grid[7] || []).filter(Boolean).length;
+        const leaveLines = att.leaves.length
+          ? att.leaves.map((l) => `  - ${meta.label.split(" ")[0]} ${l.day}: ${l.status === "A" ? "Absent" : "Half-Day"} (${l.reason || "Other"})${l.note ? " — " + l.note : ""}`).join("\n")
+          : "  - None";
+
+        const summary = [
+          `=== 2027 COMMAND CENTER SUMMARY (${meta.label}) ===`,
+          `Rank & Level: ${pm.rank} · LVL ${pm.level} (${pm.totalXP} XP | Combo ${pm.combo.toFixed(1)}x | Shields ${pm.shields})`,
+          `Protocols Completed: ${pm.totalChecks} total checks | Strike Zone Days: ${pm.strikeDays} | Best Streak: ${pm.bestStreak}d`,
+          `Boss (${meta.boss}): ${pm.bossDefeated ? "DEFEATED" : pm.bossHp + "/" + BOSS_MAX_HP + " HP left"}`,
+          `Fuel Station: Water Target Hit ${waterDays}d | Dry Fruits & Nuts ${nutsDays}d`,
+          `Treasury (INR): Spent ₹${spent} / ₹${cap} (Remaining: ₹${cap - spent})`,
+          `Attendance (85% Shield): ${att.pct}% (${att.P} Present, ${att.A} Absent, ${att.H} Half-Day, ${att.N} Holiday)`,
+          `Leave Log:\n${leaveLines}`
+        ].join("\n");
+
+        const ta = document.createElement("textarea");
+        ta.value = summary;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          playChime();
+          showToast("📋 Summary copied! Paste it into Gemini anytime.");
+        } catch (_) {
+          showToast("⚠️ Copy failed. Please try again.");
+        }
+        ta.remove();
+      }
+
+      /* ============================================================
+         7. INITIALIZATION & EVENT LISTENERS
+         ============================================================ */
+      function init() {
+        // Populate Month, Category & Reason Selects
+        const mSel = document.getElementById("monthSelect");
+        mSel.innerHTML = MONTHS_2027.map((m) => `<option value="${m.key}">${m.label}</option>`).join("");
+        mSel.value = store.currentMonth;
+
+        document.getElementById("expCatSelect").innerHTML = EXPENSE_CATS.map((c) => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join("");
+        document.getElementById("expFilterCat").innerHTML = `<option value="ALL">All Categories</option>` + EXPENSE_CATS.map((c) => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join("");
+        document.getElementById("leaveReasonFilter").innerHTML = `<option value="ALL">All Reasons</option>` + LEAVE_REASONS.map((r) => `<option value="${r.id}">${r.icon} ${r.label}</option>`).join("");
+
+        renderAll();
+        document.getElementById("startupAutoPlayToggle").checked = store.startupAutoPlay !== false;
+        loadCustomAudio("emc2").then(applyAudioRecord);
+        loadCustomAudio("startup").then((rec) => {
+          applyStartupAudioRecord(rec);
+          attemptStartupAutoPlay();
+        });
+
+        // Month Change
+        mSel.addEventListener("change", (e) => {
+          store.currentMonth = e.target.value;
+          activeDay = 0;
+          saveStore();
+          renderAll();
+          playSwish();
+        });
+
+        // 3-Tab Navigation
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeTab = btn.dataset.tab;
+            renderAll();
+            playSwish();
+          });
+        });
+
+        // Dr. STONE E=mc² + Bleach Reiatsu Audio Stamp
+        document.getElementById("senkuStampBtn").addEventListener("click", () => {
+          const btn = document.getElementById("senkuStampBtn");
+          const ring1 = document.createElement("span");
+          ring1.className = "spark-ring";
+          const ring2 = document.createElement("span");
+          ring2.className = "spark-ring-reiatsu";
+          btn.appendChild(ring1);
+          btn.appendChild(ring2);
+          setTimeout(() => { ring1.remove(); ring2.remove(); }, 720);
+
+          if (customAudioEl) {
+            customAudioEl.currentTime = 0;
+            customAudioEl.play().catch(() => {});
+            showToast("⚡ Yokoso! 10 Billion Percent Reiatsu Activated!");
+          } else {
+            playChime();
+            showToast("⚡ Get excited! 10 Billion Percent! (Click 🎵 to attach your audio clip)");
+          }
+        });
+
+        // Audio Hub Modal (Startup + E=mc²)
+        document.getElementById("audioConfigBtn").addEventListener("click", () => {
+          document.getElementById("startupAutoPlayToggle").checked = store.startupAutoPlay !== false;
+          document.getElementById("audioModal").classList.remove("hidden");
+        });
+        document.getElementById("closeAudioModalBtn").addEventListener("click", () => {
+          document.getElementById("audioModal").classList.add("hidden");
+        });
+
+        // Slot 1: Startup Audio Listeners
+        document.getElementById("startupAutoPlayToggle").addEventListener("change", (e) => {
+          store.startupAutoPlay = e.target.checked;
+          saveStore();
+          showToast(store.startupAutoPlay ? "🚀 Startup Auto-play enabled!" : "🔇 Startup Auto-play paused.");
+        });
+        document.getElementById("startupAudioFileInput").addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            await saveCustomAudio(file, "startup");
+            applyStartupAudioRecord({ blob: file, name: file.name });
+            store.startupAutoPlay = true;
+            document.getElementById("startupAutoPlayToggle").checked = true;
+            saveStore();
+            showToast(`🚀 Saved "${file.name}" for Startup Auto-play!`);
+          } catch (_) {
+            showToast("⚠️ Could not save startup audio.");
+          }
+          e.target.value = "";
+        });
+        document.getElementById("testStartupAudioBtn").addEventListener("click", () => {
+          if (startupAudioEl) {
+            startupAudioEl.currentTime = 0;
+            startupAudioEl.play().catch(() => {});
+          } else {
+            showToast("⚠️ Upload a Startup audio file first!");
+          }
+        });
+        document.getElementById("clearStartupAudioBtn").addEventListener("click", async () => {
+          await clearCustomAudio("startup");
+          applyStartupAudioRecord(null);
+          showToast("🗑️ Startup audio removed.");
+        });
+
+        // Slot 2: E=mc² Audio Listeners + Sync Both
+        document.getElementById("syncAudioBothBtn").addEventListener("click", async () => {
+          const sourceBlob = startupAudioBlob || customAudioBlob;
+          const sourceName = startupAudioName || customAudioName;
+          if (!sourceBlob) {
+            showToast("⚠️ Upload an audio file in either slot first!");
+            return;
+          }
+          try {
+            const sharedFile = new File([sourceBlob], sourceName || "shared-audio.mp3", { type: sourceBlob.type });
+            await saveCustomAudio(sharedFile, "startup");
+            await saveCustomAudio(sharedFile, "emc2");
+            applyStartupAudioRecord({ blob: sharedFile, name: sharedFile.name });
+            applyAudioRecord({ blob: sharedFile, name: sharedFile.name });
+            store.startupAutoPlay = true;
+            document.getElementById("startupAutoPlayToggle").checked = true;
+            saveStore();
+            showToast(`🔗 "${sharedFile.name}" synced to both Startup & E=mc²!`);
+          } catch (_) {
+            showToast("⚠️ Could not sync audio to both slots.");
+          }
+        });
+        document.getElementById("customAudioFileInput").addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            await saveCustomAudio(file, "emc2");
+            applyAudioRecord({ blob: file, name: file.name });
+            showToast(`🎵 Saved "${file.name}" to E=mc²!`);
+          } catch (_) {
+            showToast("⚠️ Could not save audio file.");
+          }
+          e.target.value = "";
+        });
+        document.getElementById("testAudioBtn").addEventListener("click", () => {
+          if (customAudioEl) {
+            customAudioEl.currentTime = 0;
+            customAudioEl.play().catch(() => {});
+          } else {
+            showToast("⚠️ Select an audio file first!");
+          }
+        });
+        document.getElementById("previewSynthBtn").addEventListener("click", () => {
+          playChime();
+          showToast("🔔 Web Audio synth chime preview!");
+        });
+        document.getElementById("clearAudioBtn").addEventListener("click", async () => {
+          await clearCustomAudio("emc2");
+          applyAudioRecord(null);
+          showToast("🗑️ E=mc² audio removed.");
+        });
+
+        // Theme, SFX, Copy for Gemini, Player Card
+        document.getElementById("themeToggleBtn").addEventListener("click", () => { store.darkMode = !store.darkMode; saveStore(); renderAll(); });
+        document.getElementById("sfxToggleBtn").addEventListener("click", () => { store.sfx = !store.sfx; saveStore(); renderAll(); if (store.sfx) playSwish(); });
+        document.getElementById("copyGeminiBtn").addEventListener("click", copyForGemini);
+        document.getElementById("downloadCardBtn").addEventListener("click", exportPlayerCardPNG);
+
+        // Export / Import JSON
+        document.getElementById("exportJsonBtn").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = url; a.download = `shinobi-command-center-2027.json`;
+          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+          showToast("📤 Backup JSON exported!");
+        });
+        document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importJsonInput").click());
+        document.getElementById("importJsonInput").addEventListener("change", (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          const r = new FileReader();
+          r.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed || !parsed.months) throw new Error();
+              store = parsed; saveStore(); mSel.value = store.currentMonth; renderAll();
+              showToast("📥 Backup JSON imported!");
+            } catch (_) { showToast("⚠️ Invalid JSON file."); }
+            e.target.value = "";
+          };
+          r.readAsText(f);
+        });
+
+        // Side Quest
+        document.getElementById("rerollQuestBtn").addEventListener("click", () => {
+          const m = getMonthData(); m.sideQuestIdx[activeDay] = ((m.sideQuestIdx[activeDay] || 0) + 1) % SIDE_QUESTS.length;
+          saveStore(); renderProtocolTab(); playSwish();
+        });
+        document.getElementById("claimQuestBtn").addEventListener("click", () => {
+          const m = getMonthData(); m.sideQuests[activeDay] = !m.sideQuests[activeDay];
+          saveStore(); renderAll();
+          if (m.sideQuests[activeDay]) { playCritSlash(); triggerBossFX("-25 QUEST DMG!", true); showToast("📜 Side-Quest Claimed! +25 XP!"); }
+        });
+
+        // Active Day Sync
+        ["fuelDaySelect", "focusDaySelect"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", (e) => { activeDay = Number(e.target.value); renderAll(); });
+        });
+        document.getElementById("focusPrevBtn").addEventListener("click", () => { const d = getMonthMeta().days; activeDay = (activeDay - 1 + d) % d; renderAll(); });
+        document.getElementById("focusNextBtn").addEventListener("click", () => { const d = getMonthMeta().days; activeDay = (activeDay + 1) % d; renderAll(); });
+
+        // Hydration Flask Controls
+        document.getElementById("waterTargetSlider").addEventListener("input", (e) => {
+          const m = getMonthData(); m.waterTargetL = Number(e.target.value);
+          if (m.grid[6]) m.grid[6][activeDay] = (m.waterMl[activeDay] || 0) >= m.waterTargetL * 1000;
+          saveStore(); renderAll();
+        });
+        document.querySelectorAll("[data-water-delta]").forEach((btn) => {
+          btn.addEventListener("click", () => adjustWater(Number(btn.dataset.waterDelta)));
+        });
+        document.getElementById("waterResetBtn").addEventListener("click", () => {
+          const m = getMonthData(); m.waterMl[activeDay] = 0; if (m.grid[6]) m.grid[6][activeDay] = false;
+          saveStore(); renderAll(); playSwish();
+        });
+
+        // Dry Fruits & Nuts Pod
+        document.getElementById("nutsGrid").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-nut]"); if (!btn) return;
+          const m = getMonthData(); const id = btn.dataset.nut;
+          m.nuts[activeDay][id] = !m.nuts[activeDay][id];
+          if (m.grid[7]) m.grid[7][activeDay] = Object.values(m.nuts[activeDay]).some(Boolean);
+          saveStore(); renderAll(); playSwish();
+        });
+        document.getElementById("nutsAllBtn").addEventListener("click", () => {
+          const m = getMonthData();
+          const allOn = NUT_ITEMS.every((n) => m.nuts[activeDay][n.id]);
+          NUT_ITEMS.forEach((n) => { m.nuts[activeDay][n.id] = !allOn; });
+          if (m.grid[7]) m.grid[7][activeDay] = !allOn;
+          saveStore(); renderAll(); playSwish();
+        });
+
+        // Protocol Grid & Focus View
+        document.getElementById("viewGridBtn").addEventListener("click", () => { viewMode = "grid"; renderProtocolTab(); });
+        document.getElementById("viewFocusBtn").addEventListener("click", () => { viewMode = "focus"; renderProtocolTab(); });
+        document.getElementById("protocolBodyRows").addEventListener("click", (e) => {
+          const b = e.target.closest(".cell-btn"); if (!b) return;
+          toggleProtocol(Number(b.dataset.pid), Number(b.dataset.day));
+        });
+        document.getElementById("focusCardsGrid").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-focus-pid]"); if (!b) return;
+          toggleProtocol(Number(b.dataset.focusPid), activeDay);
+        });
+        document.getElementById("focusMoodRow").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-mood]"); if (!b) return;
+          const m = getMonthData(); const v = Number(b.dataset.mood);
+          m.moods[activeDay] = m.moods[activeDay] === v ? 0 : v;
+          saveStore(); renderProtocolTab(); playSwish();
+        });
+        document.getElementById("focusScreenRow").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-st]"); if (!b) return;
+          const m = getMonthData(); const v = Number(b.dataset.st);
+          m.screenTime[activeDay] = m.screenTime[activeDay] === v ? -1 : v;
+          saveStore(); renderProtocolTab(); playSwish();
+        });
+        document.getElementById("focusJournalInput").addEventListener("input", (e) => {
+          getMonthData().notes[activeDay] = e.target.value; saveStore();
+        });
+
+        // Treasury Events
+        document.getElementById("budgetCapInput").addEventListener("change", (e) => {
+          getMonthData().budgetCap = Math.max(100, Number(e.target.value) || 5000);
+          saveStore(); renderTreasuryTab();
+        });
+        document.getElementById("expenseForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const amt = Number(document.getElementById("expAmountInput").value);
+          if (!amt || amt <= 0) return;
+          const dIdx = Number(document.getElementById("expDaySelect").value);
+          const m = getMonthData();
+          m.expenses.push({
+            id: Date.now(),
+            day: dIdx + 1,
+            amount: amt,
+            cat: document.getElementById("expCatSelect").value,
+            mode: document.getElementById("expModeSelect").value,
+            note: document.getElementById("expNoteInput").value.trim()
+          });
+          if (m.grid[12]) m.grid[12][dIdx] = true; // Auto-check Expense Logging
+          document.getElementById("expAmountInput").value = "";
+          document.getElementById("expNoteInput").value = "";
+          saveStore(); renderAll(); playSwish();
+          showToast(`💰 Logged ₹${amt}! Protocol #12 auto-checked.`);
+        });
+        document.getElementById("expenseLedgerList").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-del-exp]"); if (!b) return;
+          const m = getMonthData(); m.expenses = m.expenses.filter((x) => x.id !== Number(b.dataset.delExp));
+          saveStore(); renderTreasuryTab(); playSwish();
+        });
+        ["expSearchInput", "expFilterCat", "expFilterMode"].forEach((id) => {
+          document.getElementById(id).addEventListener("input", renderTreasuryTab);
+        });
+        document.getElementById("exportCsvBtn").addEventListener("click", () => {
+          const m = getMonthData();
+          const rows = [["Date", "Category", "Mode", "Amount (INR)", "Note"]];
+          m.expenses.forEach((e) => rows.push([`${store.currentMonth}-${String(e.day).padStart(2, "0")}`, e.cat, e.mode, e.amount, `"${(e.note || "").replace(/"/g, '""')}"`]));
+          const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" });
+          const url = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = url; a.download = `treasury-${store.currentMonth}.csv`;
+          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+          showToast("📄 Treasury CSV exported!");
+        });
+
+        // Attendance Events
+        document.querySelectorAll("[data-quick-att]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const dNum = Number(document.getElementById("attQuickDaySelect").value) + 1;
+            const st = btn.dataset.quickAtt;
+            if (st === "A" || st === "H") {
+              openAttModal(dNum, st);
+            } else {
+              getMonthData().attendance[String(dNum)] = { status: st, reason: "", note: "" };
+              saveStore(); renderAttendanceTab(); playSwish();
+              showToast(`🎓 Day ${dNum} marked ${st === "P" ? "Present" : "Holiday"}!`);
+            }
+          });
+        });
+        document.getElementById("attCalendarGrid").addEventListener("click", (e) => {
+          const cell = e.target.closest("[data-att-day]"); if (!cell) return;
+          openAttModal(Number(cell.dataset.attDay));
+        });
+        document.querySelectorAll(".att-status-opt").forEach((b) => {
+          b.addEventListener("click", () => { attDraftStatus = b.dataset.st; refreshAttModalUI(); });
+        });
+        document.getElementById("attReasonChips").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-reason-pick]"); if (!b) return;
+          attDraftReason = b.dataset.reasonPick; refreshAttModalUI();
+        });
+        document.getElementById("closeAttModalBtn").addEventListener("click", () => document.getElementById("attModal").classList.add("hidden"));
+        document.getElementById("saveAttModalBtn").addEventListener("click", () => {
+          const m = getMonthData();
+          if (!attDraftStatus) delete m.attendance[String(editingAttDay)];
+          else m.attendance[String(editingAttDay)] = {
+            status: attDraftStatus,
+            reason: (attDraftStatus === "A" || attDraftStatus === "H") ? attDraftReason : "",
+            note: (attDraftStatus === "A" || attDraftStatus === "H") ? document.getElementById("attNoteInput").value.trim() : ""
+          };
+          saveStore(); document.getElementById("attModal").classList.add("hidden");
+          renderAttendanceTab(); playSwish();
+          showToast(`🎓 Attendance saved for Day ${editingAttDay}!`);
+        });
+        document.getElementById("leaveScopeMonthBtn").addEventListener("click", () => { leaveScope = "month"; renderAttendanceTab(); });
+        document.getElementById("leaveScopeYearBtn").addEventListener("click", () => { leaveScope = "year"; renderAttendanceTab(); });
+        ["leaveSearchInput", "leaveReasonFilter"].forEach((id) => document.getElementById(id).addEventListener("input", renderAttendanceTab));
+
+        // Senku's Lab Focus Timer
+        const updTimer = () => {
+          document.getElementById("timerDisplay").textContent = `${String(Math.floor(timerLeft / 60)).padStart(2, "0")}:${String(timerLeft % 60).padStart(2, "0")}`;
+        };
+        const stopTimer = () => { clearInterval(timerInt); timerInt = null; timerRunning = false; document.getElementById("timerStartBtn").textContent = "▶ Start"; };
+        document.getElementById("openTimerBtn").addEventListener("click", () => {
+          document.getElementById("timerProtocolSelect").innerHTML = store.protocols.map((p, i) => `<option value="${p.id}">${p.icon} ${i + 1}. ${p.title}</option>`).join("");
+          updTimer(); document.getElementById("timerModal").classList.remove("hidden");
+        });
+        document.getElementById("closeTimerBtn").addEventListener("click", () => document.getElementById("timerModal").classList.add("hidden"));
+        document.querySelectorAll(".timer-preset").forEach((b) => {
+          b.addEventListener("click", () => { stopTimer(); timerTotal = Number(b.dataset.min) * 60; timerLeft = timerTotal; updTimer(); playSwish(); });
+        });
+        document.getElementById("timerResetBtn").addEventListener("click", () => { stopTimer(); timerLeft = timerTotal; updTimer(); document.getElementById("timerStatus").textContent = "Ready"; });
+        document.getElementById("timerStartBtn").addEventListener("click", () => {
+          if (timerRunning) { stopTimer(); document.getElementById("timerStatus").textContent = "Paused"; return; }
+          timerRunning = true; document.getElementById("timerStartBtn").textContent = "⏸ Pause";
+          document.getElementById("timerStatus").textContent = "Focus active...";
+          timerInt = setInterval(() => {
+            timerLeft--; updTimer();
+            if (timerLeft <= 0) {
+              stopTimer();
+              const pid = Number(document.getElementById("timerProtocolSelect").value);
+              const m = getMonthData();
+              if (m.grid[pid] && !m.grid[pid][activeDay]) toggleProtocol(pid, activeDay);
+              playChime(); document.getElementById("timerStatus").textContent = "Complete! Auto-checked!";
+            }
+          }, 1000);
+        });
+
+        // Edit Protocols Modal
+        const renderEditList = () => {
+          document.getElementById("editProtocolsList").innerHTML = store.protocols.map((p, i) => `
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" data-ei="${i}" value="${p.icon}" maxlength="4" class="ink-input" style="width:46px; text-align:center;" />
+              <input type="text" data-et="${i}" value="${p.title.replace(/"/g, "&quot;")}" class="ink-input" />
+              <select data-ec="${i}" class="ink-select" style="width:120px;">
+                ${STAT_CATS.map((c) => `<option value="${c}" ${p.cat === c ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
+              <button type="button" class="ink-btn ink-btn-sm" data-ed="${i}" style="color:var(--crimson);">✕</button>
+            </div>`).join("");
+        };
+        document.getElementById("openEditProtocolsBtn").addEventListener("click", () => { renderEditList(); document.getElementById("editProtocolsModal").classList.remove("hidden"); });
+        const closeEdit = () => { document.getElementById("editProtocolsModal").classList.add("hidden"); saveStore(); renderAll(); };
+        document.getElementById("closeEditProtocolsBtn").addEventListener("click", closeEdit);
+        document.getElementById("saveEditProtocolsBtn").addEventListener("click", closeEdit);
+        document.getElementById("editProtocolsList").addEventListener("input", (e) => {
+          const el = e.target;
+          if (el.dataset.ei !== undefined) store.protocols[Number(el.dataset.ei)].icon = el.value || "⭐";
+          if (el.dataset.et !== undefined) store.protocols[Number(el.dataset.et)].title = el.value;
+          if (el.dataset.ec !== undefined) store.protocols[Number(el.dataset.ec)].cat = el.value;
+        });
+        document.getElementById("editProtocolsList").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-ed]"); if (!b || store.protocols.length <= 1) return;
+          store.protocols.splice(Number(b.dataset.ed), 1); renderEditList();
+        });
+        document.getElementById("addProtoBtn").addEventListener("click", () => {
+          const title = document.getElementById("newProtoTitle").value.trim(); if (!title) return;
+          store.protocols.push({ id: Date.now(), icon: document.getElementById("newProtoIcon").value || "⭐", title, sub: document.getElementById("newProtoSub").value.trim() || "Daily Protocol", cat: document.getElementById("newProtoCat").value });
+          document.getElementById("newProtoTitle").value = ""; document.getElementById("newProtoSub").value = "";
+          renderEditList(); playSwish();
+        });
+        document.getElementById("restoreProtosBtn").addEventListener("click", () => {
+          store.protocols = DEFAULT_PROTOCOLS.map((p) => ({ ...p })); renderEditList(); showToast("↺ Restored default 15 protocols.");
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", init);
+    })();
+  </script>
+</body>
+</html>
