@@ -1525,6 +1525,14 @@
          1. CONSTANTS & DEFAULT DATA
          ============================================================ */
       const APP_ID = typeof __app_id !== "undefined" ? __app_id : "shinobi-cmd-2027";
+      const DEFAULT_STANDALONE_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyDquIMD2hY1EwB4lGxkiWNrle1kAymZ-tI",
+        authDomain: "command-center-2027.firebaseapp.com",
+        projectId: "command-center-2027",
+        storageBucket: "command-center-2027.firebasestorage.app",
+        messagingSenderId: "172511145950",
+        appId: "1:172511145950:web:dc11b244bf265aec37374f"
+      };
       const DEVICE_ID = (typeof crypto !== "undefined" && crypto.randomUUID)
         ? crypto.randomUUID()
         : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -1927,6 +1935,8 @@
             config = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
           } else if (customConfig) {
             config = customConfig;
+          } else {
+            config = DEFAULT_STANDALONE_FIREBASE_CONFIG;
           }
         } catch (_) {
           config = null;
@@ -2827,6 +2837,9 @@
           document.getElementById("syncCodeInput").value = syncCode;
           updateSyncUI();
           document.getElementById("syncModal").classList.remove("hidden");
+        });
+        document.getElementById("closeSyncModalBtn").addEventListener("click", () => {
+          document.getElementById("syncModal").classList.add("hidden");
         });
 
         // Phone Widget Mode Listeners
