@@ -10,6 +10,34 @@
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
   <title>IT'S NOT OVER UNTIL I WIN — 2027 Command Center</title>
+  <script>
+    /* Dynamic PWA Web App Manifest for Android / Desktop Standalone Install */
+    (function () {
+      try {
+        if (!/^https?:/.test(window.location.protocol)) return;
+        const base = window.location.href.split("#")[0];
+        const iconUrl = new URL("logo.jpg", base).href;
+        const manifest = {
+          name: "2027 Command Center",
+          short_name: "2027 Cmd",
+          start_url: base,
+          scope: new URL("./", base).href,
+          display: "standalone",
+          background_color: "#141418",
+          theme_color: "#141418",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/jpeg", purpose: "any maskable" },
+            { src: iconUrl, sizes: "512x512", type: "image/jpeg", purpose: "any maskable" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (_) {}
+    })();
+  </script>
   <style>
     /* ============================================================
        1. DESIGN TOKENS — MANGA PAPER (LIGHT) & SHINOBI INK (DARK)
