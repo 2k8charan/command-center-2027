@@ -529,6 +529,151 @@
     .card-pad { padding: 16px; }
 
     /* ============================================================
+       5B. MISSION BOARD (HOMEWORK & REMINDERS)
+       ============================================================ */
+    .mission-composer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mission-composer .span-2 { grid-column: span 2; }
+
+    @media (min-width: 768px) {
+      .mission-composer {
+        grid-template-columns: 2.2fr 1.1fr 1.1fr auto;
+      }
+      .mission-composer .span-2 { grid-column: span 1; }
+    }
+
+    .mission-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mission-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mission-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mission-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-ink);
+      border-left: 6px solid #2563eb;
+      background: var(--bg-soft);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .mission-card[data-cat="Homework"] { border-left-color: #2563eb; }
+    .mission-card[data-cat="Lab"]      { border-left-color: #7c3aed; }
+    .mission-card[data-cat="Reminder"] { border-left-color: #d97706; }
+    .mission-card[data-cat="Exam"]     { border-left-color: #dc2626; }
+    .mission-card[data-cat="Urgent"]   { border-left-color: #e11d48; }
+
+    .mission-card.done {
+      opacity: 0.62;
+    }
+
+    .mission-card.done .mission-title {
+      text-decoration: line-through;
+    }
+
+    .mission-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .mission-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border-ink);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .mission-card.done .mission-check {
+      background: var(--strike);
+      color: #ffffff;
+    }
+
+    .mission-title {
+      font-size: 13px;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .mission-note {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .mission-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-secondary);
+    }
+
+    .cal-mission-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 3px;
+      overflow: hidden;
+    }
+
+    .cal-mission-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: #ffffff;
+      background: #2563eb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+
+    .cal-mission-pill.cat-Homework { background: #2563eb; }
+    .cal-mission-pill.cat-Lab      { background: #7c3aed; }
+    .cal-mission-pill.cat-Reminder { background: #d97706; }
+    .cal-mission-pill.cat-Exam     { background: #dc2626; }
+    .cal-mission-pill.cat-Urgent   { background: #e11d48; }
+    .cal-mission-pill.done         { background: var(--slate); text-decoration: line-through; opacity: 0.7; }
+
+    /* ============================================================
        6. DAILY FUEL STATION (HYDRATION FLASK + DRY FRUITS POD)
        ============================================================ */
     .fuel-layout {
@@ -709,7 +854,7 @@
     }
 
     .cal-day {
-      min-height: 68px;
+      min-height: 76px;
       border: 2px solid var(--border-ink);
       border-radius: var(--radius-sm);
       background: var(--bg-surface);
@@ -976,7 +1121,7 @@
             <div class="bar-track" style="height:16px;">
               <div id="bossHpFill" class="bar-fill" style="width:100%; background:var(--crimson);"></div>
             </div>
-            <div class="section-sub">Every protocol check deals <strong>-10 DMG</strong>. Clearing a Strike Zone day triggers a <strong>CRIT -30 DMG</strong> slash!</div>
+            <div class="section-sub">Every protocol check deals <strong>-10 DMG</strong>. Clearing a Strike Zone day triggers a <strong>CRIT -30 DMG</strong> slash! Completing a Mission deals <strong>-15 DMG</strong>.</div>
           </div>
         </section>
 
@@ -993,6 +1138,47 @@
           </div>
         </section>
       </div>
+
+      <!-- NEW: MISSION BOARD — HOMEWORK & REMINDERS (SYNCED TO CALENDAR) -->
+      <section class="ink-card">
+        <div class="section-head">
+          <span class="section-title">📌 MISSION BOARD — HOMEWORK &amp; REMINDERS (SYNCED TO CALENDAR)</span>
+          <span id="missionPendingPill" class="pill font-mono" style="background:var(--cyan); color:#fff;">0 PENDING</span>
+        </div>
+        <div class="card-pad" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="mission-composer">
+            <input id="missionTitleInput" type="text" class="ink-input span-2" placeholder="Homework, lab record, or reminder (e.g. CJS Case Study PDF, Lab Record)..." />
+            <select id="missionCatSelect" class="ink-select">
+              <option value="Homework">📚 Homework</option>
+              <option value="Lab">🧪 Lab / Practical</option>
+              <option value="Reminder">⏰ Reminder</option>
+              <option value="Exam">📝 Exam / Test</option>
+              <option value="Urgent">⚡ Urgent</option>
+            </select>
+            <input id="missionDateInput" type="date" class="ink-input font-mono" />
+            <button id="addMissionBtn" type="button" class="ink-btn ink-btn-primary">+ Pin Mission</button>
+          </div>
+
+          <div class="mission-quick-row">
+            <span class="kpi-label">Quick Schedule:</span>
+            <button type="button" class="ink-btn ink-btn-sm" data-mdate="0">Active Day</button>
+            <button type="button" class="ink-btn ink-btn-sm" data-mdate="1">+1 Day</button>
+            <button type="button" class="ink-btn ink-btn-sm" data-mdate="3">+3 Days</button>
+            <button type="button" class="ink-btn ink-btn-sm" data-mdate="7">+1 Week</button>
+            <input id="missionNoteInput" type="text" class="ink-input" placeholder="Optional subject / time note (e.g. 9:00 AM, Forensics)..." style="flex:1; min-width:180px; padding:5px 9px;" />
+          </div>
+
+          <div id="missionFilters" class="mission-filters">
+            <button type="button" class="ink-btn ink-btn-sm ink-btn-primary" data-mfilter="all">All Active</button>
+            <button type="button" class="ink-btn ink-btn-sm" data-mfilter="active">Active Day</button>
+            <button type="button" class="ink-btn ink-btn-sm" data-mfilter="upcoming">Upcoming</button>
+            <button type="button" class="ink-btn ink-btn-sm" data-mfilter="overdue">Overdue</button>
+            <button type="button" class="ink-btn ink-btn-sm" data-mfilter="done">Completed</button>
+          </div>
+
+          <div id="missionList" class="mission-list"></div>
+        </div>
+      </section>
 
       <!-- Daily Fuel Station: Dr. STONE Hydration Flask + Dry Fruits & Nuts Pod -->
       <div class="grid-2">
@@ -1271,7 +1457,7 @@
           <div class="section-head">
             <div>
               <div id="attCalTitle" class="section-title">📅 JANUARY 2027 CALENDAR</div>
-              <div class="section-sub">Click any date to mark Present / Absent / Half-Day / Holiday &amp; add a leave reason</div>
+              <div class="section-sub">Click any date to mark Attendance AND view/add Homework or Reminders pinned on that date</div>
             </div>
           </div>
           <div class="card-pad">
@@ -1343,10 +1529,23 @@
       </button>
     </div>
 
+    <!-- Compact Active Day Missions in Widget Mode -->
+    <div class="ink-card" style="padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="section-title" style="font-size:12px;">📌 ACTIVE DAY MISSIONS</span>
+        <span id="widgetMissionCount" class="pill font-mono">0</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <input id="widgetMissionInput" type="text" class="ink-input" placeholder="Quick add homework / reminder..." style="padding:6px 8px;" />
+        <button id="widgetMissionAddBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">+</button>
+      </div>
+      <div id="widgetMissionList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+
     <div id="widgetProtoList" class="widget-proto-list"></div>
   </div>
 
-    <!-- ============================================================
+  <!-- ============================================================
        MODAL: SENKU'S LAB FOCUS TIMER
        ============================================================ -->
   <div id="timerModal" class="modal-backdrop hidden">
@@ -1420,12 +1619,12 @@
   </div>
 
   <!-- ============================================================
-       MODAL: ATTENDANCE CHECK-IN & LEAVE REASON
+       MODAL: ATTENDANCE CHECK-IN & DAY MISSIONS
        ============================================================ -->
   <div id="attModal" class="modal-backdrop hidden">
-    <div class="ink-card modal-panel">
+    <div class="ink-card modal-panel" style="max-width:560px;">
       <div class="section-head">
-        <span id="attModalTitle" class="section-title">🎓 ATTENDANCE CHECK-IN</span>
+        <span id="attModalTitle" class="section-title">🎓 ATTENDANCE CHECK-IN &amp; MISSIONS</span>
         <button id="closeAttModalBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
       </div>
       <div class="modal-body">
@@ -1440,9 +1639,26 @@
           <span class="kpi-label">Why did you take leave?</span>
           <div id="attReasonChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
           <label class="kpi-label" for="attNoteInput">Optional Leave Note</label>
-          <textarea id="attNoteInput" rows="3" class="ink-textarea" placeholder="Add details (e.g. fever, family function, exam prep)..."></textarea>
+          <textarea id="attNoteInput" rows="2" class="ink-textarea" placeholder="Add details (e.g. fever, family function, exam prep)..."></textarea>
         </div>
-        <button id="saveAttModalBtn" type="button" class="ink-btn ink-btn-primary" style="padding:10px;">💾 Save Attendance</button>
+        <button id="saveAttModalBtn" type="button" class="ink-btn ink-btn-primary" style="padding:9px;">💾 Save Attendance</button>
+
+        <!-- Synced Day Missions Sub-Panel -->
+        <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:8px;">
+          <span class="section-title" style="font-size:12px;">📌 MISSIONS ON THIS DATE</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input id="dayMissionInput" type="text" class="ink-input" placeholder="Add homework or reminder for this date..." style="flex:1; min-width:160px;" />
+            <select id="dayMissionCat" class="ink-select" style="width:auto; padding:6px 8px;">
+              <option value="Homework">📚 HW</option>
+              <option value="Lab">🧪 Lab</option>
+              <option value="Reminder">⏰ Rem</option>
+              <option value="Exam">📝 Exam</option>
+              <option value="Urgent">⚡ Urgent</option>
+            </select>
+            <button id="dayMissionAddBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">+ Add</button>
+          </div>
+          <div id="dayMissionList" class="mission-list"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1510,7 +1726,7 @@
         <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:10px;">
           <span class="section-title" style="font-size:12px;">🔗 LINK PHONE &amp; LAPTOP (SHARED SYNC CODE)</span>
           <div class="section-sub">
-            Enter the exact same secret <strong>Sync Code</strong> on both your phone and laptop. Any checkbox, expense, water log, or attendance change syncs live within a second!
+            Enter the exact same secret <strong>Sync Code</strong> on both your phone and laptop. Any checkbox, mission, expense, water log, or attendance change syncs live within a second!
           </div>
           <div style="display:flex; gap:6px;">
             <input id="syncCodeInput" type="text" placeholder="e.g. SHINOBI-0411" class="ink-input font-mono" style="text-transform:uppercase;" />
@@ -1556,6 +1772,7 @@
          1. CONSTANTS & DEFAULT DATA
          ============================================================ */
       const APP_ID = typeof __app_id !== "undefined" ? __app_id : "shinobi-cmd-2027";
+      const LOCAL_STORAGE_KEY = "shinobi_cmd_2027_store_v1";
       const DEFAULT_STANDALONE_FIREBASE_CONFIG = {
         apiKey: "AIzaSyDquIMD2hY1EwB4lGxkiWNrle1kAymZ-tI",
         authDomain: "command-center-2027.firebaseapp.com",
@@ -1631,6 +1848,14 @@
         { id: "Other",    icon: "📌", label: "Other",             color: "#64748b" }
       ];
 
+      const MISSION_CAT_ICONS = {
+        Homework: "📚",
+        Lab: "🧪",
+        Reminder: "⏰",
+        Exam: "📝",
+        Urgent: "⚡"
+      };
+
       const SIDE_QUESTS = [
         "Do 20 pushups right now (+25 XP)",
         "Zero phone for 30 min during study (+25 XP)",
@@ -1656,11 +1881,12 @@
       /* ============================================================
          2. APPLICATION STATE & STORAGE
          ============================================================ */
-      let store = defaultStore();
+      let store = loadLocalStore();
       let activeTab = "protocol";
       let viewMode = "grid";
       let isWidgetMode = new URLSearchParams(window.location.search).get("widget") === "1";
       let activeDay = 0; // 0-indexed day within current month
+      let missionFilter = "all"; // "all" | "active" | "upcoming" | "overdue" | "done"
       let leaveScope = "month"; // "month" | "year"
       let editingAttDay = 0;
       let attDraftStatus = "";
@@ -1678,6 +1904,26 @@
       let lastSyncError = "";
       let cloudPushTimer = null;
       let isApplyingRemote = false;
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+
+      function getActiveDateISO() {
+        return `${store.currentMonth}-${String(activeDay + 1).padStart(2, "0")}`;
+      }
+
+      function addDaysISO(baseISO, deltaDays) {
+        const [y, m, d] = baseISO.split("-").map(Number);
+        const dt = new Date(y, m - 1, d + deltaDays);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      }
+
+      function getModalDateISO() {
+        return `${store.currentMonth}-${String(editingAttDay).padStart(2, "0")}`;
+      }
 
       /* ============================================================
          INDEXEDDB PERSISTENT STORAGE (AUDIO CLIPS + SYNC META)
@@ -1728,9 +1974,9 @@
       }
 
       async function saveCustomAudio(file, slotKey = "emc2") {
-        const db = await openAudioDB();
+        const dbInst = await openAudioDB();
         return new Promise((resolve, reject) => {
-          const tx = db.transaction(AUDIO_STORE, "readwrite");
+          const tx = dbInst.transaction(AUDIO_STORE, "readwrite");
           tx.objectStore(AUDIO_STORE).put({ blob: file, name: file.name || "Custom Audio Clip" }, slotKey);
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
@@ -1739,9 +1985,9 @@
 
       async function loadCustomAudio(slotKey = "emc2") {
         try {
-          const db = await openAudioDB();
+          const dbInst = await openAudioDB();
           return new Promise((resolve) => {
-            const tx = db.transaction(AUDIO_STORE, "readonly");
+            const tx = dbInst.transaction(AUDIO_STORE, "readonly");
             const req = tx.objectStore(AUDIO_STORE).get(slotKey);
             req.onsuccess = () => resolve(req.result || null);
             req.onerror = () => resolve(null);
@@ -1751,9 +1997,9 @@
 
       async function clearCustomAudio(slotKey = "emc2") {
         try {
-          const db = await openAudioDB();
+          const dbInst = await openAudioDB();
           return new Promise((resolve) => {
-            const tx = db.transaction(AUDIO_STORE, "readwrite");
+            const tx = dbInst.transaction(AUDIO_STORE, "readwrite");
             tx.objectStore(AUDIO_STORE).delete(slotKey);
             tx.oncomplete = () => resolve();
             tx.onerror = () => resolve();
@@ -1829,11 +2075,13 @@
          ============================================================ */
       function defaultStore() {
         return {
+          updatedAt: 0,
           currentMonth: "2027-01",
           darkMode: false,
           sfx: true,
           startupAutoPlay: true,
           protocols: DEFAULT_PROTOCOLS.map((p) => ({ ...p })),
+          missions: [], // [{ id, title, cat, date: "YYYY-MM-DD", note, done, createdAt }]
           months: {}
         };
       }
@@ -1846,8 +2094,25 @@
           protocols: Array.isArray(parsed.protocols) && parsed.protocols.length
             ? parsed.protocols
             : DEFAULT_PROTOCOLS.map((p) => ({ ...p })),
+          missions: Array.isArray(parsed.missions) ? parsed.missions : [],
           months: parsed.months && typeof parsed.months === "object" ? parsed.months : {}
         };
+      }
+
+      function loadLocalStore() {
+        try {
+          const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+          if (!raw) return defaultStore();
+          return normalizeStore(JSON.parse(raw));
+        } catch (_) {
+          return defaultStore();
+        }
+      }
+
+      function persistLocalStore() {
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(store));
+        } catch (_) {}
       }
 
       function sanitizeSyncCode(raw) {
@@ -1877,7 +2142,7 @@
         } else if (syncState === "error") {
           if (btn) btn.textContent = "🔴 Sync Error";
           if (pill) { pill.textContent = "OFFLINE / ERROR"; pill.style.background = "var(--crimson)"; pill.style.color = "#fff"; }
-          if (desc) desc.textContent = lastSyncError || "Could not reach cloud sync. Check your connection or config.";
+          if (desc) desc.textContent = lastSyncError || "Could not reach cloud sync. Data is safely saved locally.";
         } else {
           if (btn) btn.textContent = "☁️ Connecting...";
           if (pill) { pill.textContent = "CONNECTING"; pill.style.background = "var(--bg-muted)"; pill.style.color = "var(--ink-primary)"; }
@@ -1899,9 +2164,13 @@
         const ref = getCloudDocRef();
         if (!ref) return;
         try {
+          if (!store.updatedAt) {
+            store.updatedAt = Date.now();
+            persistLocalStore();
+          }
           await setDoc(ref, {
             payload: JSON.stringify(store),
-            updatedAt: Date.now(),
+            updatedAt: store.updatedAt,
             updatedBy: DEVICE_ID
           });
           if (forceImmediate) updateSyncUI();
@@ -1913,6 +2182,8 @@
 
       function saveStore() {
         if (isApplyingRemote) return;
+        store.updatedAt = Date.now();
+        persistLocalStore();
         clearTimeout(cloudPushTimer);
         cloudPushTimer = setTimeout(() => {
           pushToCloud(false);
@@ -1932,10 +2203,13 @@
             syncState = "live";
             if (snap.exists()) {
               const data = snap.data();
-              if (data && data.payload && (firstSnap || data.updatedBy !== DEVICE_ID)) {
+              const remoteTs = data?.updatedAt || 0;
+              const localTs = store.updatedAt || 0;
+              if (data && data.payload && (firstSnap ? remoteTs >= localTs : data.updatedBy !== DEVICE_ID)) {
                 try {
                   isApplyingRemote = true;
                   store = normalizeStore(JSON.parse(data.payload));
+                  persistLocalStore();
                   const mSel = document.getElementById("monthSelect");
                   if (mSel) mSel.value = store.currentMonth;
                   renderAll();
@@ -1946,7 +2220,6 @@
                 }
               }
             } else {
-              // Seed new cloud vault with current state
               pushToCloud(true);
             }
             firstSnap = false;
@@ -1999,7 +2272,6 @@
             }
             currentUser = auth.currentUser;
           } catch (authErr) {
-            // Standalone Test-Mode fallback: allow Firestore sync even if Anonymous Auth isn't enabled yet
             currentUser = null;
             if (hasEnvConfig) throw authErr;
             lastSyncError = `Auth skipped (${authErr?.code || "disabled"}), using direct sync...`;
@@ -2107,15 +2379,16 @@
         });
 
         const sideQuestCount = m.sideQuests.filter(Boolean).length;
+        const doneMissionsMonth = (store.missions || []).filter((t) => t.done && (t.date || "").startsWith(store.currentMonth)).length;
         const combo = Math.min(2.0, 1.0 + curStreak * 0.1);
         const shields = Math.floor(bestStreak / 7);
-        const totalXP = Math.round((totalChecks * 10 + strikeDays * 25 + sideQuestCount * 25) * combo);
+        const totalXP = Math.round((totalChecks * 10 + strikeDays * 25 + sideQuestCount * 25 + doneMissionsMonth * 15) * combo);
         const level = Math.floor(totalXP / 150) + 1;
         const xpInLevel = totalXP % 150;
         const ranks = ["NOVICE", "GENIN", "CHUNIN", "JONIN", "SHINOBI", "MASTER", "SENKU TIER"];
         const rank = ranks[Math.min(ranks.length - 1, Math.floor((level - 1) / 3))];
 
-        const bossDmg = totalChecks * 10 + strikeDays * 30 + sideQuestCount * 25;
+        const bossDmg = totalChecks * 10 + strikeDays * 30 + sideQuestCount * 25 + doneMissionsMonth * 15;
         const bossHp = Math.max(0, BOSS_MAX_HP - bossDmg);
         const bossDefeated = bossHp === 0;
 
@@ -2222,7 +2495,144 @@
       }
 
       /* ============================================================
-         5. MASTER RENDERER
+         5. MISSION BOARD ACTIONS & RENDERING
+         ============================================================ */
+      function addMission(title, cat, dateStr, note = "") {
+        const clean = String(title || "").trim();
+        if (!clean) return;
+        const targetDate = dateStr || getActiveDateISO();
+        store.missions.push({
+          id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title: clean,
+          cat: cat || "Homework",
+          date: targetDate,
+          note: String(note || "").trim(),
+          done: false,
+          createdAt: Date.now()
+        });
+        saveStore();
+        renderAll();
+        playSwish();
+        showToast(`📌 Mission pinned on ${targetDate}!`);
+      }
+
+      function toggleMission(id) {
+        const item = (store.missions || []).find((x) => x.id === id);
+        if (!item) return;
+        item.done = !item.done;
+        saveStore();
+        renderAll();
+        if (item.done) {
+          playCritSlash();
+          triggerBossFX("-15 MISSION DMG!", false);
+          showToast("✅ Mission complete! +15 XP & -15 Boss DMG!");
+        } else {
+          playSwish();
+        }
+      }
+
+      function deleteMission(id) {
+        store.missions = (store.missions || []).filter((x) => x.id !== id);
+        saveStore();
+        renderAll();
+        playSwish();
+      }
+
+      function jumpToMissionCalendar(dateStr) {
+        if (!dateStr) return;
+        const mKey = dateStr.slice(0, 7);
+        const dayNum = Number(dateStr.slice(8, 10));
+        if (MONTHS_2027.some((m) => m.key === mKey)) {
+          store.currentMonth = mKey;
+          const mSel = document.getElementById("monthSelect");
+          if (mSel) mSel.value = mKey;
+        }
+        activeTab = "attendance";
+        if (dayNum >= 1) activeDay = Math.min(getMonthMeta().days - 1, dayNum - 1);
+        renderAll();
+        if (dayNum >= 1) openAttModal(dayNum);
+      }
+
+      function renderMissionBoard() {
+        const activeISO = getActiveDateISO();
+        const allMissions = store.missions || [];
+        const pendingCount = allMissions.filter((t) => !t.done).length;
+        const pill = document.getElementById("missionPendingPill");
+        if (pill) pill.textContent = `${pendingCount} PENDING`;
+
+        document.querySelectorAll("[data-mfilter]").forEach((btn) => {
+          btn.classList.toggle("ink-btn-primary", btn.dataset.mfilter === missionFilter);
+        });
+
+        let filtered = allMissions.filter((t) => {
+          if (missionFilter === "done") return t.done;
+          if (t.done) return false;
+          if (missionFilter === "active") return t.date === activeISO;
+          if (missionFilter === "upcoming") return t.date > activeISO;
+          if (missionFilter === "overdue") return t.date < activeISO;
+          return true; // "all" active
+        });
+        filtered.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+        const container = document.getElementById("missionList");
+        if (!container) return;
+        if (!filtered.length) {
+          container.innerHTML = `<div class="ink-box" style="padding:14px; text-align:center;" class="section-sub"><span class="section-sub">No missions in this view. Pin homework or a reminder above!</span></div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map((t) => {
+          const isOverdue = !t.done && t.date < activeISO;
+          const icon = MISSION_CAT_ICONS[t.cat] || "📌";
+          return `
+            <div class="mission-card ${t.done ? "done" : ""}" data-cat="${escapeHtml(t.cat)}">
+              <div class="mission-left" data-toggle-mission="${t.id}">
+                <div class="mission-check">${t.done ? "✓" : ""}</div>
+                <div style="min-width:0;">
+                  <div class="mission-title">${escapeHtml(t.title)}</div>
+                  ${t.note ? `<div class="mission-note">📝 ${escapeHtml(t.note)}</div>` : ""}
+                  <div class="mission-meta">
+                    <span class="pill" style="padding:1px 6px; font-size:9px;">${icon} ${escapeHtml(t.cat)}</span>
+                    <span class="font-mono">📅 ${escapeHtml(t.date)}${t.date === activeISO ? " (Active Day)" : ""}</span>
+                    ${isOverdue ? `<span class="pill" style="padding:1px 6px; font-size:9px; background:var(--crimson); color:#fff;">⚠ OVERDUE</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; gap:4px; flex-shrink:0;">
+                <button type="button" class="ink-btn ink-btn-sm" data-cal-mission="${escapeHtml(t.date)}" title="Open on Attendance Calendar">📅</button>
+                <button type="button" class="ink-btn ink-btn-sm" data-del-mission="${t.id}" style="color:var(--crimson);" title="Delete">✕</button>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      function renderDayModalMissions() {
+        const iso = getModalDateISO();
+        const listEl = document.getElementById("dayMissionList");
+        if (!listEl) return;
+        const items = (store.missions || []).filter((t) => t.date === iso);
+        if (!items.length) {
+          listEl.innerHTML = `<div class="section-sub">No homework or reminders pinned on ${iso} yet.</div>`;
+          return;
+        }
+        listEl.innerHTML = items.map((t) => {
+          const icon = MISSION_CAT_ICONS[t.cat] || "📌";
+          return `
+            <div class="mission-card ${t.done ? "done" : ""}" data-cat="${escapeHtml(t.cat)}" style="padding:8px 10px;">
+              <div class="mission-left" data-toggle-mission="${t.id}">
+                <div class="mission-check">${t.done ? "✓" : ""}</div>
+                <div style="min-width:0;">
+                  <div class="mission-title" style="font-size:12px;">${icon} ${escapeHtml(t.title)}</div>
+                  ${t.note ? `<div class="mission-note">${escapeHtml(t.note)}</div>` : ""}
+                </div>
+              </div>
+              <button type="button" class="ink-btn ink-btn-sm" data-del-mission="${t.id}" style="color:var(--crimson);">✕</button>
+            </div>`;
+        }).join("");
+      }
+
+      /* ============================================================
+         6. MASTER RENDERER
          ============================================================ */
       function renderAll() {
         const meta = getMonthMeta();
@@ -2254,6 +2664,10 @@
           }
         });
 
+        // Default mission date input if empty
+        const mDateInp = document.getElementById("missionDateInput");
+        if (mDateInp && !mDateInp.value) mDateInp.value = getActiveDateISO();
+
         // Tabs
         document.querySelectorAll(".tab-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.tab === activeTab);
@@ -2265,6 +2679,10 @@
         renderProtocolTab();
         renderTreasuryTab();
         renderAttendanceTab();
+
+        if (!document.getElementById("attModal").classList.contains("hidden")) {
+          renderDayModalMissions();
+        }
 
         // Phone Widget Mode Toggle & Render
         document.body.classList.toggle("widget-mode", isWidgetMode);
@@ -2279,6 +2697,7 @@
         const pm = getProtocolMetrics();
         const att = getAttendanceStats("month");
         const dayScore = pm.scores[activeDay] || 0;
+        const activeISO = getActiveDateISO();
 
         document.getElementById("widgetDayLabel").textContent = `${meta.label.split(" ")[0].slice(0, 3).toUpperCase()} DAY ${activeDay + 1}`;
         document.getElementById("widgetScorePill").textContent = `${dayScore} / ${pm.maxP}`;
@@ -2302,6 +2721,18 @@
         presBtn.style.color = todayAtt === "P" ? "#ffffff" : "var(--ink-primary)";
         document.getElementById("widgetAttSub").textContent = todayAtt === "P" ? "Marked ✓" : (todayAtt ? `Status: ${todayAtt}` : "1-Tap Mark");
 
+        // Active Day Missions in Widget
+        const dayMissions = (store.missions || []).filter((t) => t.date === activeISO || (!t.done && t.date < activeISO));
+        document.getElementById("widgetMissionCount").textContent = String(dayMissions.filter((t) => !t.done).length);
+        const wmList = document.getElementById("widgetMissionList");
+        wmList.innerHTML = dayMissions.length ? dayMissions.map((t) => {
+          const icon = MISSION_CAT_ICONS[t.cat] || "📌";
+          return `<button type="button" class="widget-proto-item ${t.done ? "done" : ""}" style="padding:7px 10px; font-size:12px;" data-toggle-mission="${t.id}">
+            <span>${icon} ${escapeHtml(t.title)}</span>
+            <span style="font-size:15px;">${t.done ? "☑" : "☐"}</span>
+          </button>`;
+        }).join("") : `<div class="section-sub">No missions for ${activeISO}.</div>`;
+
         document.getElementById("widgetProtoList").innerHTML = store.protocols.map((p, idx) => {
           const on = Boolean(m.grid[p.id]?.[activeDay]);
           return `<button type="button" class="widget-proto-item ${on ? "done" : ""}" data-widget-pid="${p.id}">
@@ -2322,7 +2753,7 @@
       }
 
       /* ============================================================
-         6. TAB RENDERERS (PROTOCOL HQ, TREASURY, ATTENDANCE)
+         7. TAB RENDERERS (PROTOCOL HQ, TREASURY, ATTENDANCE)
          ============================================================ */
       function adjustWater(deltaMl) {
         const m = getMonthData();
@@ -2386,6 +2817,9 @@
         const qBtn = document.getElementById("claimQuestBtn");
         qBtn.textContent = qDone ? "☑ Claimed" : "☐ Claim";
         qBtn.classList.toggle("ink-btn-primary", qDone);
+
+        // Mission Board
+        renderMissionBoard();
 
         // Hydration Flask
         const targetL = Number(m.waterTargetL) || 3.0;
@@ -2628,7 +3062,7 @@
           const catObj = EXPENSE_CATS.find((c) => c.id === e.cat) || EXPENSE_CATS[EXPENSE_CATS.length - 1];
           return `<div class="ledger-row">
             <div>
-              <div style="font-size:12px; font-weight:800;">${catObj.icon} ${e.note || catObj.label}</div>
+              <div style="font-size:12px; font-weight:800;">${catObj.icon} ${escapeHtml(e.note || catObj.label)}</div>
               <div style="font-size:10px; color:var(--ink-secondary);">${meta.label.split(" ")[0]} ${e.day} · ${e.cat} · ${e.mode}</div>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
@@ -2684,21 +3118,35 @@
           <span class="pill font-mono" style="border-color:var(--slate); color:var(--slate);">HOLIDAYS: ${st.N}</span>
         `;
 
-        // Calendar Grid
+        // Calendar Grid (Attendance + Synced Mission Board Pills)
         document.getElementById("attCalTitle").textContent = `📅 ${meta.label.toUpperCase()} CALENDAR`;
         const [yr, mo] = meta.key.split("-").map(Number);
         const firstDow = (new Date(yr, mo - 1, 1).getDay() + 6) % 7; // Mon=0 .. Sun=6
         let calHtml = Array(firstDow).fill(`<div class="cal-day empty"></div>`).join("");
         for (let d = 1; d <= meta.days; d++) {
+          const iso = `${meta.key}-${String(d).padStart(2, "0")}`;
           const rec = m.attendance[String(d)];
+          const dayMissions = (store.missions || []).filter((t) => t.date === iso);
           const badgeHtml = rec?.status ? `<span class="att-badge att-${rec.status}">${rec.status}</span>` : `<span style="font-size:10px; opacity:0.35;">+</span>`;
-          const noteHtml = rec?.reason ? `<span style="font-size:9px; font-weight:800; color:var(--ink-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${rec.reason}</span>` : "";
+          const noteHtml = rec?.reason ? `<span style="font-size:9px; font-weight:800; color:var(--ink-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(rec.reason)}</span>` : "";
+
+          let mPills = "";
+          if (dayMissions.length) {
+            mPills = `<div class="cal-mission-pills">` +
+              dayMissions.slice(0, 2).map((t) =>
+                `<div class="cal-mission-pill cat-${escapeHtml(t.cat)} ${t.done ? "done" : ""}" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</div>`
+              ).join("") +
+              (dayMissions.length > 2 ? `<div class="cal-mission-pill" style="background:var(--ink-primary); color:var(--bg-surface);">+${dayMissions.length - 2} more</div>` : "") +
+              `</div>`;
+          }
+
           calHtml += `<div class="cal-day" data-att-day="${d}">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span class="font-mono" style="font-size:11px; font-weight:900;">${d}</span>
               ${badgeHtml}
             </div>
             ${noteHtml}
+            ${mPills}
           </div>`;
         }
         document.getElementById("attCalendarGrid").innerHTML = calHtml;
@@ -2724,8 +3172,8 @@
         document.getElementById("leaveTimelineList").innerHTML = filtered.length ? filtered.map((l) => `
           <div class="ink-box" style="padding:8px 10px; display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
             <div>
-              <div style="font-size:12px; font-weight:900;">${l.monthLabel.split(" ")[0]} ${l.day}, 2027 · ${l.reason}</div>
-              <div style="font-size:11px; color:var(--ink-secondary);">${l.note || "No extra note added."}</div>
+              <div style="font-size:12px; font-weight:900;">${l.monthLabel.split(" ")[0]} ${l.day}, 2027 · ${escapeHtml(l.reason)}</div>
+              <div style="font-size:11px; color:var(--ink-secondary);">${escapeHtml(l.note || "No extra note added.")}</div>
             </div>
             <span class="att-badge att-${l.status}">${l.status === "A" ? "ABSENT" : "HALF"}</span>
           </div>
@@ -2739,9 +3187,10 @@
         const existing = m.attendance[String(dayNum)] || { status: "", reason: "Sick", note: "" };
         attDraftStatus = presetStatus !== null ? presetStatus : existing.status;
         attDraftReason = existing.reason || "Sick";
-        document.getElementById("attModalTitle").textContent = `🎓 ${meta.label.split(" ")[0].toUpperCase()} ${dayNum}, 2027`;
+        document.getElementById("attModalTitle").textContent = `🎓 ${meta.label.split(" ")[0].toUpperCase()} ${dayNum}, 2027 — ATTENDANCE & MISSIONS`;
         document.getElementById("attNoteInput").value = existing.note || "";
         refreshAttModalUI();
+        renderDayModalMissions();
         document.getElementById("attModal").classList.remove("hidden");
       }
 
@@ -2821,6 +3270,11 @@
         const cap = Number(m.budgetCap) || 5000;
         const waterDays = (m.grid[6] || []).filter(Boolean).length;
         const nutsDays = (m.grid[7] || []).filter(Boolean).length;
+        const pendingMissions = (store.missions || [])
+          .filter((t) => !t.done)
+          .sort((a, b) => (a.date || "").localeCompare(b.date || ""))
+          .map((t) => `  - [${t.cat}] ${t.title} (${t.date})${t.note ? " — " + t.note : ""}`)
+          .join("\n") || "  - All clear!";
         const leaveLines = att.leaves.length
           ? att.leaves.map((l) => `  - ${meta.label.split(" ")[0]} ${l.day}: ${l.status === "A" ? "Absent" : "Half-Day"} (${l.reason || "Other"})${l.note ? " — " + l.note : ""}`).join("\n")
           : "  - None";
@@ -2833,6 +3287,7 @@
           `Fuel Station: Water Target Hit ${waterDays}d | Dry Fruits & Nuts ${nutsDays}d`,
           `Treasury (INR): Spent ₹${spent} / ₹${cap} (Remaining: ₹${cap - spent})`,
           `Attendance (85% Shield): ${att.pct}% (${att.P} Present, ${att.A} Absent, ${att.H} Half-Day, ${att.N} Holiday)`,
+          `Active Missions (Homework & Reminders):\n${pendingMissions}`,
           `Leave Log:\n${leaveLines}`
         ].join("\n");
 
@@ -2853,7 +3308,7 @@
       }
 
       /* ============================================================
-         7. INITIALIZATION & EVENT LISTENERS
+         8. INITIALIZATION & EVENT LISTENERS
          ============================================================ */
       function init() {
         // Populate Month, Category & Reason Selects
@@ -2864,6 +3319,7 @@
         document.getElementById("expCatSelect").innerHTML = EXPENSE_CATS.map((c) => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join("");
         document.getElementById("expFilterCat").innerHTML = `<option value="ALL">All Categories</option>` + EXPENSE_CATS.map((c) => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join("");
         document.getElementById("leaveReasonFilter").innerHTML = `<option value="ALL">All Reasons</option>` + LEAVE_REASONS.map((r) => `<option value="${r.id}">${r.icon} ${r.label}</option>`).join("");
+        document.getElementById("missionDateInput").value = getActiveDateISO();
 
         renderAll();
         document.getElementById("startupAutoPlayToggle").checked = store.startupAutoPlay !== false;
@@ -2873,6 +3329,66 @@
           attemptStartupAutoPlay();
         });
         bootstrapCloudSync();
+
+        // Mission Board Listeners
+        document.getElementById("addMissionBtn").addEventListener("click", () => {
+          const titleEl = document.getElementById("missionTitleInput");
+          const noteEl = document.getElementById("missionNoteInput");
+          addMission(
+            titleEl.value,
+            document.getElementById("missionCatSelect").value,
+            document.getElementById("missionDateInput").value,
+            noteEl.value
+          );
+          titleEl.value = "";
+          noteEl.value = "";
+        });
+        document.getElementById("missionTitleInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") document.getElementById("addMissionBtn").click();
+        });
+        document.querySelectorAll("[data-mdate]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.getElementById("missionDateInput").value = addDaysISO(getActiveDateISO(), Number(btn.dataset.mdate));
+            playSwish();
+          });
+        });
+        document.querySelectorAll("[data-mfilter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            missionFilter = btn.dataset.mfilter;
+            renderMissionBoard();
+            playSwish();
+          });
+        });
+
+        // Delegated Mission Toggle / Delete / Calendar Jump (works across Protocol HQ, Day Modal & Widget)
+        document.body.addEventListener("click", (e) => {
+          const tog = e.target.closest("[data-toggle-mission]");
+          if (tog) { toggleMission(tog.dataset.toggleMission); return; }
+          const del = e.target.closest("[data-del-mission]");
+          if (del) { deleteMission(del.dataset.delMission); return; }
+          const cal = e.target.closest("[data-cal-mission]");
+          if (cal) { jumpToMissionCalendar(cal.dataset.calMission); return; }
+        });
+
+        // Day Modal Mission Quick-Add
+        document.getElementById("dayMissionAddBtn").addEventListener("click", () => {
+          const inp = document.getElementById("dayMissionInput");
+          addMission(inp.value, document.getElementById("dayMissionCat").value, getModalDateISO());
+          inp.value = "";
+        });
+        document.getElementById("dayMissionInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") document.getElementById("dayMissionAddBtn").click();
+        });
+
+        // Widget Mission Quick-Add
+        document.getElementById("widgetMissionAddBtn").addEventListener("click", () => {
+          const inp = document.getElementById("widgetMissionInput");
+          addMission(inp.value, "Reminder", getActiveDateISO());
+          inp.value = "";
+        });
+        document.getElementById("widgetMissionInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") document.getElementById("widgetMissionAddBtn").click();
+        });
 
         // Cloud Sync Modal Listeners
         document.getElementById("syncCloudBtn").addEventListener("click", () => {
@@ -2902,11 +3418,13 @@
         document.getElementById("widgetDayPrev").addEventListener("click", () => {
           const d = getMonthMeta().days;
           activeDay = (activeDay - 1 + d) % d;
+          document.getElementById("missionDateInput").value = getActiveDateISO();
           renderAll();
         });
         document.getElementById("widgetDayNext").addEventListener("click", () => {
           const d = getMonthMeta().days;
           activeDay = (activeDay + 1) % d;
+          document.getElementById("missionDateInput").value = getActiveDateISO();
           renderAll();
         });
         document.getElementById("widgetWaterBtn").addEventListener("click", () => adjustWater(250));
@@ -2998,6 +3516,7 @@
         mSel.addEventListener("change", (e) => {
           store.currentMonth = e.target.value;
           activeDay = 0;
+          document.getElementById("missionDateInput").value = getActiveDateISO();
           saveStore();
           renderAll();
         });
@@ -3171,10 +3690,22 @@
 
         // Active Day Sync
         ["fuelDaySelect", "focusDaySelect"].forEach((id) => {
-          document.getElementById(id).addEventListener("change", (e) => { activeDay = Number(e.target.value); renderAll(); });
+          document.getElementById(id).addEventListener("change", (e) => {
+            activeDay = Number(e.target.value);
+            document.getElementById("missionDateInput").value = getActiveDateISO();
+            renderAll();
+          });
         });
-        document.getElementById("focusPrevBtn").addEventListener("click", () => { const d = getMonthMeta().days; activeDay = (activeDay - 1 + d) % d; renderAll(); });
-        document.getElementById("focusNextBtn").addEventListener("click", () => { const d = getMonthMeta().days; activeDay = (activeDay + 1) % d; renderAll(); });
+        document.getElementById("focusPrevBtn").addEventListener("click", () => {
+          const d = getMonthMeta().days; activeDay = (activeDay - 1 + d) % d;
+          document.getElementById("missionDateInput").value = getActiveDateISO();
+          renderAll();
+        });
+        document.getElementById("focusNextBtn").addEventListener("click", () => {
+          const d = getMonthMeta().days; activeDay = (activeDay + 1) % d;
+          document.getElementById("missionDateInput").value = getActiveDateISO();
+          renderAll();
+        });
 
         // Hydration Flask Controls
         document.getElementById("waterTargetSlider").addEventListener("input", (e) => {
