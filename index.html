@@ -347,8 +347,14 @@
     /* 3-Tab Bar */
     .tab-nav {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr;
       gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .tab-nav {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
 
     .tab-btn {
@@ -761,25 +767,97 @@
       font-weight: 800;
       pointer-events: auto;
     }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    /* ============================================================
+       10. PHONE HOME-SCREEN WIDGET MODE (?widget=1)
+       ============================================================ */
+    body.widget-mode .app-shell {
+      display: none !important;
+    }
+
+    #phoneWidgetShell {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 10px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .widget-quick-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .widget-proto-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .widget-proto-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-ink);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .widget-proto-item.done {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      opacity: 0.88;
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
 
     <!-- ============================================================
-         HEADER & GLOBAL CONTROLS
+         GLOBAL HEADER (NINJA EMBLEM + E=mc² + TITLE + LEVEL / XP)
          ============================================================ -->
     <header class="ink-card">
       <div class="header-grid">
-        <!-- Left: Ninja SVG + Dr. STONE E=mc² Stamp -->
+        <!-- Left: Ninja Emblem + E=mc² Audio Stamp + Audio Hub -->
         <div class="brand-left">
-          <div class="ninja-emblem" title="Shinobi Discipline">
-            <svg viewBox="0 0 100 100" width="46" height="46" fill="none">
-              <circle cx="50" cy="36" r="18" fill="currentColor" />
-              <rect x="35" y="31" width="30" height="8" rx="3" fill="var(--bg-surface)" />
-              <path d="M40 34L46 36L40 37Z" fill="currentColor" />
-              <path d="M60 34L54 36L60 37Z" fill="currentColor" />
-              <path d="M67 33C75 31 82 28 88 23C84 31 79 36 68 38Z" fill="currentColor" />
+          <div class="ninja-emblem" aria-label="Shinobi Emblem">
+            <svg viewBox="0 0 100 100" width="42" height="42" fill="none">
+              <circle cx="50" cy="36" r="17" fill="currentColor" />
+              <rect x="34" y="29" width="32" height="9" rx="3" fill="var(--bg-surface)" />
+              <circle cx="43" cy="33.5" r="2.2" fill="currentColor" />
+              <circle cx="57" cy="33.5" r="2.2" fill="currentColor" />
               <path d="M67 37C75 39 81 42 86 46C79 45 73 43 66 40Z" fill="currentColor" />
               <path d="M26 84C28 65 37 56 50 56C63 56 72 65 74 84H26Z" fill="currentColor" />
               <line x1="22" y1="22" x2="40" y2="54" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
@@ -791,7 +869,7 @@
             <span class="font-mono" style="font-size:9px; font-weight:900; letter-spacing:0.15em; opacity:0.75; margin-top:2px;">10B%</span>
           </button>
 
-          <button id="audioConfigBtn" type="button" class="ink-btn ink-btn-sm" title="Configure E=mc² Custom Audio" style="padding:7px 9px; font-size:14px;">🎵</button>
+          <button id="audioConfigBtn" type="button" class="ink-btn ink-btn-sm" title="Configure Startup & E=mc² Audio" style="padding:7px 9px; font-size:14px;">🎵</button>
         </div>
 
         <!-- Center: Title & Month Selector -->
@@ -823,6 +901,8 @@
       <!-- Global Quick Controls -->
       <div class="global-controls">
         <div class="controls-group">
+          <button id="syncCloudBtn" type="button" class="ink-btn">☁️ Sync: Connecting...</button>
+          <button id="widgetModeBtn" type="button" class="ink-btn">📱 Widget Mode</button>
           <button id="openTimerBtn" type="button" class="ink-btn ink-btn-primary">🧪 Senku's Lab Timer</button>
           <button id="copyGeminiBtn" type="button" class="ink-btn">📋 Copy for Gemini</button>
           <button id="downloadCardBtn" type="button" class="ink-btn">🎴 Player Card PNG</button>
@@ -851,426 +931,394 @@
          ============================================================ -->
     <main id="tab-protocol" class="tab-panel" style="display:flex; flex-direction:column; gap:16px;">
 
-      <!-- Boss Bar + Side Quest -->
+      <!-- Monthly Shadow Boss + Daily Side-Quest -->
       <div class="grid-12">
-        <section id="bossCard" class="ink-card card-pad col-span-7" style="position:relative; overflow:hidden;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <span id="bossIcon" style="font-size:26px;">❄️</span>
-              <div>
-                <div id="bossName" class="section-title">JAN BOSS: FROST RONIN OF PROCRASTINATION</div>
-                <div class="section-sub">10 DMG/task · +30 CRIT on Strike Zone (11+/15) · +25 DMG/Side-Quest</div>
-              </div>
-            </div>
+        <section id="bossCard" class="ink-card col-span-7" style="position:relative; overflow:hidden;">
+          <div class="section-head">
             <div style="display:flex; align-items:center; gap:8px;">
-              <span id="bossDefeatedBadge" class="hidden hanko-stamp hanko-stamp-10b" style="font-size:10px; padding:3px 6px;">DEFEATED</span>
-              <span id="bossHpText" class="font-mono" style="font-size:13px; font-weight:900;">3000 / 3000 HP</span>
+              <span id="bossIcon" style="font-size:20px;">❄️</span>
+              <span id="bossName" class="section-title">JANUARY BOSS: FROST RONIN OF PROCRASTINATION</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span id="bossDefeatedBadge" class="pill hidden" style="background:var(--strike); color:#fff;">DEFEATED</span>
+              <span id="bossHpText" class="pill font-mono">3000 / 3000 HP</span>
             </div>
           </div>
-          <div class="bar-track" style="height:18px;">
-            <div id="bossHpFill" class="bar-fill" style="width:100%; background:linear-gradient(90deg, #b91c1c, #ef4444);"></div>
+          <div class="card-pad" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="bar-track" style="height:16px;">
+              <div id="bossHpFill" class="bar-fill" style="width:100%; background:var(--crimson);"></div>
+            </div>
+            <div class="section-sub">Every protocol check deals <strong>-10 DMG</strong>. Clearing a Strike Zone day triggers a <strong>CRIT -30 DMG</strong> slash!</div>
           </div>
         </section>
 
-        <section class="ink-card card-pad col-span-5" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <span class="section-title">📜 DAILY BONUS SIDE-QUEST <span class="pill font-mono">+25 XP</span></span>
-            <button id="rerollQuestBtn" type="button" class="ink-btn ink-btn-sm">🎲 Reroll</button>
+        <section class="ink-card col-span-5">
+          <div class="section-head">
+            <span class="section-title">📜 DAILY SIDE-QUEST</span>
+            <div style="display:flex; gap:6px;">
+              <button id="rerollQuestBtn" type="button" class="ink-btn ink-btn-sm">🎲 Reroll</button>
+              <button id="claimQuestBtn" type="button" class="ink-btn ink-btn-sm">☐ Claim</button>
+            </div>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <div id="sideQuestText" style="font-size:13px; font-weight:800;"></div>
-            <button id="claimQuestBtn" type="button" class="ink-btn">☐ Claim</button>
+          <div class="card-pad">
+            <div id="sideQuestText" style="font-size:13px; font-weight:800;">Do 20 pushups right now (+25 XP)</div>
           </div>
         </section>
       </div>
 
-      <!-- DAILY FUEL STATION: HYDRATION FLASK + DRY FRUITS & NUTS POD -->
-      <section class="ink-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">⚡ DAILY FUEL STATION — HYDRATION & NUTRITION</div>
-            <div class="section-sub">Synced automatically with Protocol #6 (Water Intake) & #7 (Dry Fruits & Nuts) for the active day</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:11px; font-weight:800; color:var(--ink-secondary);">Active Day:</span>
-            <select id="fuelDaySelect" class="ink-select" style="width:auto; padding:4px 8px; font-weight:800;"></select>
-          </div>
-        </div>
-
-        <div class="grid-2 card-pad">
-          <!-- Dr. STONE Hydration Flask -->
-          <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <span class="section-title">🧪 HYDRATION FLASK</span>
-              <span id="waterStatusPill" class="pill font-mono">0 / 3.0L (0%)</span>
-            </div>
-
-            <div class="fuel-layout">
-              <!-- Animated SVG Laboratory Flask -->
-              <div class="flask-wrap">
-                <svg viewBox="0 0 110 140" width="104" height="132">
-                  <defs>
-                    <clipPath id="flaskClip">
-                      <path d="M38 12 H72 V42 L98 112 C101 122 94 130 84 130 H26 C16 130 9 122 12 112 L38 42 Z" />
-                    </clipPath>
-                  </defs>
-                  <!-- Liquid Fill Group -->
-                  <g clip-path="url(#flaskClip)">
-                    <rect id="flaskLiquidRect" x="0" y="130" width="110" height="0" fill="#0ea5e9" fill-opacity="0.78" />
-                    <path id="flaskWavePath" class="liquid-wave" d="M0 130 Q10 125 20 130 T40 130 T60 130 T80 130 T100 130 T120 130 T140 130 V145 H0 Z" fill="#38bdf8" fill-opacity="0.85" />
-                  </g>
-                  <!-- Graduated Ticks -->
-                  <line x1="42" y1="55" x2="54" y2="55" stroke="var(--border-ink)" stroke-width="1.5" opacity="0.6" />
-                  <line x1="34" y1="80" x2="50" y2="80" stroke="var(--border-ink)" stroke-width="1.5" opacity="0.6" />
-                  <line x1="26" y1="105" x2="46" y2="105" stroke="var(--border-ink)" stroke-width="1.5" opacity="0.6" />
-                  <!-- Flask Outline -->
-                  <path d="M34 12 H76 M38 12 V42 L98 112 C101 122 94 130 84 130 H26 C16 130 9 122 12 112 L38 42 V12" fill="none" stroke="var(--border-ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
-                </svg>
-              </div>
-
-              <div style="flex:1; min-width:180px; display:flex; flex-direction:column; gap:10px;">
-                <div>
-                  <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; margin-bottom:4px;">
-                    <span>Daily Target:</span>
-                    <span id="waterTargetLabel" class="font-mono">3.0 L</span>
-                  </div>
-                  <input id="waterTargetSlider" type="range" min="1" max="3" step="0.5" value="3" style="width:100%; accent-color:var(--cyan); cursor:pointer;" />
-                </div>
-
-                <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                  <button type="button" class="ink-btn ink-btn-sm ink-btn-primary" data-water-delta="250">+250ml</button>
-                  <button type="button" class="ink-btn ink-btn-sm ink-btn-primary" data-water-delta="500">+500ml</button>
-                  <button type="button" class="ink-btn ink-btn-sm" data-water-delta="-250">-250ml</button>
-                  <button type="button" class="ink-btn ink-btn-sm" id="waterResetBtn">Reset</button>
-                </div>
-              </div>
+      <!-- Daily Fuel Station: Dr. STONE Hydration Flask + Dry Fruits & Nuts Pod -->
+      <div class="grid-2">
+        <section class="ink-card">
+          <div class="section-head">
+            <span class="section-title">💧 DR. STONE HYDRATION FLASK</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <select id="fuelDaySelect" class="ink-select" style="width:auto; padding:3px 8px;"></select>
+              <span id="waterStatusPill" class="pill font-mono">0.00 / 3.0L (0%)</span>
             </div>
           </div>
-
-          <!-- Dry Fruits & Nuts Fuel Pod -->
-          <div class="ink-box card-pad" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <span class="section-title">🥜 DRY FRUITS & NUTS POD</span>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span id="nutsStreakPill" class="pill font-mono">🔥 0d Streak</span>
-                <button id="nutsAllBtn" type="button" class="ink-btn ink-btn-sm">✓ All Taken</button>
-              </div>
+          <div class="card-pad fuel-layout">
+            <div class="flask-wrap">
+              <svg viewBox="0 0 110 140" width="104" height="132">
+                <defs>
+                  <clipPath id="flaskClip">
+                    <path d="M40 12 H70 V42 L98 112 Q103 128 86 130 H24 Q7 128 12 112 L40 42 Z" />
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#flaskClip)">
+                  <rect id="flaskLiquidRect" x="0" y="130" width="110" height="0" fill="#0ea5e9" fill-opacity="0.72" />
+                  <path id="flaskWavePath" class="liquid-wave" d="M0 130 Q10 125 20 130 T40 130 T60 130 T80 130 T100 130 T120 130 T140 130 V145 H0 Z" fill="#38bdf8" fill-opacity="0.55" />
+                </g>
+                <path d="M40 12 H70 V42 L98 112 Q103 128 86 130 H24 Q7 128 12 112 L40 42 Z" fill="none" stroke="var(--border-ink)" stroke-width="3.5" stroke-linejoin="round" />
+                <line x1="34" y1="12" x2="76" y2="12" stroke="var(--border-ink)" stroke-width="4" stroke-linecap="round" />
+              </svg>
             </div>
+            <div style="flex:1; min-width:200px; display:flex; flex-direction:column; gap:10px;">
+              <div class="slider-group">
+                <label><span>Daily Target (1.0L – 3.0L)</span><span id="waterTargetLabel" class="font-mono">3.0 L</span></label>
+                <input id="waterTargetSlider" type="range" min="1" max="3" step="0.25" value="3" />
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button type="button" class="ink-btn ink-btn-sm ink-btn-primary" data-water-delta="250">+250 ml</button>
+                <button type="button" class="ink-btn ink-btn-sm ink-btn-primary" data-water-delta="500">+500 ml</button>
+                <button type="button" class="ink-btn ink-btn-sm" data-water-delta="-250">-250 ml</button>
+                <button id="waterResetBtn" type="button" class="ink-btn ink-btn-sm" style="color:var(--crimson);">↺ Reset</button>
+              </div>
+              <div class="section-sub">Auto-checks Protocol #6 when your target is reached.</div>
+            </div>
+          </div>
+        </section>
 
+        <section class="ink-card">
+          <div class="section-head">
+            <span class="section-title">🥜 DRY FRUITS &amp; NUTS FUEL POD</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span id="nutsStreakPill" class="pill font-mono">🔥 0d Streak</span>
+              <button id="nutsAllBtn" type="button" class="ink-btn ink-btn-sm">⚡ Toggle All</button>
+            </div>
+          </div>
+          <div class="card-pad" style="display:flex; flex-direction:column; gap:10px;">
             <div id="nutsGrid" class="nut-grid"></div>
-
-            <div class="section-sub" id="nutsSyncNote">Toggle items eaten today — taking at least 1 item auto-checks Protocol #7!</div>
+            <div class="section-sub">Tap any item eaten today — auto-syncs with Protocol #7 (Dry Fruits &amp; Nuts).</div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <!-- 15 DAILY PROTOCOLS (GRID VIEW <-> DAY FOCUS VIEW) -->
+      <!-- Daily Protocols Matrix / Day Focus View -->
       <section class="ink-card">
         <div class="section-head">
-          <div>
-            <div id="protocolHeading" class="section-title">⚔️ DAILY PROTOCOLS (15 TASKS)</div>
-            <div class="section-sub">Strike Zone: 11–14 = Red CLEARED stamp · 15/15 = Crimson 10B% stamp</div>
-          </div>
+          <span id="protocolHeading" class="section-title">⚔️ DAILY PROTOCOLS (15 TASKS)</span>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <button id="viewGridBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">▦ Grid View</button>
+            <button id="viewGridBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">📊 Grid View</button>
             <button id="viewFocusBtn" type="button" class="ink-btn ink-btn-sm">🎯 Day Focus</button>
             <button id="openEditProtocolsBtn" type="button" class="ink-btn ink-btn-sm">✏️ Edit Protocols</button>
           </div>
         </div>
 
-        <!-- Grid View -->
         <div id="gridViewContainer" class="scroll-x">
           <table class="protocol-table">
             <thead><tr id="protocolHeadRow"></tr></thead>
             <tbody id="protocolBodyRows"></tbody>
             <tfoot>
-              <tr id="protocolTotalRow" style="background:var(--bg-muted);"></tr>
+              <tr id="protocolTotalRow"></tr>
               <tr id="protocolStampRow"></tr>
             </tfoot>
           </table>
         </div>
 
-        <!-- Day Focus View -->
-        <div id="focusViewContainer" class="hidden card-pad" style="display:flex; flex-direction:column; gap:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div id="focusViewContainer" class="card-pad hidden" style="display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
             <div style="display:flex; align-items:center; gap:6px;">
-              <button id="focusPrevBtn" type="button" class="ink-btn ink-btn-sm">◀</button>
-              <select id="focusDaySelect" class="ink-select" style="width:auto; font-weight:900;"></select>
-              <button id="focusNextBtn" type="button" class="ink-btn ink-btn-sm">▶</button>
+              <button id="focusPrevBtn" type="button" class="ink-btn ink-btn-sm">◀ Prev</button>
+              <select id="focusDaySelect" class="ink-select" style="width:auto;"></select>
+              <button id="focusNextBtn" type="button" class="ink-btn ink-btn-sm">Next ▶</button>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
-              <span id="focusScoreBadge" class="pill font-mono" style="font-size:12px;">0 / 15</span>
+              <span id="focusScoreBadge" class="pill font-mono">0 / 15</span>
               <span id="focusStampSlot"></span>
             </div>
           </div>
 
           <div id="focusCardsGrid" class="grid-2"></div>
 
-          <!-- Mood, Screen Time & Field Journal -->
-          <div class="grid-3">
-            <div class="ink-box card-pad">
-              <div class="section-title" style="margin-bottom:8px;">😶 DAILY MOOD</div>
-              <div id="focusMoodRow" style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px;"></div>
+          <div class="grid-2">
+            <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:8px;">
+              <span class="kpi-label">Daily Mood</span>
+              <div id="focusMoodRow" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+              <span class="kpi-label" style="margin-top:6px;">Screen Time</span>
+              <div id="focusScreenRow" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
             </div>
-            <div class="ink-box card-pad">
-              <div class="section-title" style="margin-bottom:8px;">📱 SCREEN TIME</div>
-              <div id="focusScreenRow" style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;"></div>
-            </div>
-            <div class="ink-box card-pad">
-              <div class="section-title" style="margin-bottom:6px;">📝 FIELD JOURNAL</div>
-              <textarea id="focusJournalInput" rows="2" class="ink-textarea" placeholder="Log today's wins, forensic notes, or reflections..."></textarea>
+            <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:6px;">
+              <label class="kpi-label" for="focusJournalInput">Daily Field Journal</label>
+              <textarea id="focusJournalInput" rows="4" class="ink-textarea" placeholder="Key wins, study notes, or lessons from today..."></textarea>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ANALYTICS ROW: DOT-MATRIX PROGRESS + 5-AXIS RADAR + DR. STONE ROADMAP -->
-      <section class="ink-card card-pad">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div>
-            <div class="section-title">📈 DAILY SCORE PROGRESS (1–15)</div>
-            <div class="section-sub">Live dot-matrix chart across the selected month</div>
-          </div>
+      <!-- Analytics: Progress Chart, 5-Axis RPG Radar & Crafting Roadmap -->
+      <section class="ink-card">
+        <div class="section-head">
+          <span class="section-title">📈 MONTHLY STRIKE TRAJECTORY</span>
           <span id="avgScorePill" class="pill font-mono">Avg: 0.0 / 15</span>
         </div>
-        <div class="scroll-x">
-          <div id="progressSvgWrap" style="min-width:760px;"></div>
-        </div>
+        <div id="progressSvgWrap" class="card-pad"></div>
       </section>
 
       <div class="grid-12">
-        <section class="ink-card card-pad col-span-5">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <div>
-              <div class="section-title">🧭 5-AXIS RPG STAT RADAR</div>
-              <div class="section-sub">Academics · Fitness · Mind · Tech · Discipline</div>
-            </div>
+        <section class="ink-card col-span-5">
+          <div class="section-head">
+            <span class="section-title">🕸️ 5-AXIS RPG RADAR</span>
             <span id="radarSyncPill" class="pill font-mono">0% Sync</span>
           </div>
-          <div id="radarSvgWrap" style="max-width:300px; margin:0 auto;"></div>
+          <div id="radarSvgWrap" class="card-pad" style="max-width:300px; margin:0 auto;"></div>
         </section>
 
-        <section class="ink-card card-pad col-span-7">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <div>
-              <div class="section-title">🧪 DR. STONE CRAFTING ROADMAP</div>
-              <div class="section-sub">Unlock milestones toward the Kingdom of Discipline</div>
-            </div>
+        <section class="ink-card col-span-7">
+          <div class="section-head">
+            <span class="section-title">🧪 KINGDOM OF SCIENCE ROADMAP</span>
             <span id="roadmapPill" class="pill font-mono">0 / 8 Crafted</span>
           </div>
-          <div id="roadmapGrid" class="roadmap-grid"></div>
+          <div id="roadmapGrid" class="card-pad roadmap-grid"></div>
         </section>
       </div>
     </main>
 
     <!-- ============================================================
-         TAB 2: 💰 TREASURY (EXPENSE TRACKER)
+         TAB 2: 💰 TREASURY (EXPENSES)
          ============================================================ -->
     <main id="tab-treasury" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:16px;">
 
-      <!-- Vault HP & Budget Cap -->
-      <section class="ink-card card-pad">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <div>
-            <div class="section-title">🏦 TREASURY VAULT SHIELD (INR ₹)</div>
-            <div class="section-sub">Adding an expense automatically checks off Protocol #12 (Expense Logging) for that day!</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <label for="budgetCapInput" style="font-size:11px; font-weight:800;">Monthly Cap (₹):</label>
-            <input id="budgetCapInput" type="number" min="100" step="100" class="ink-input font-mono" style="width:110px;" />
+      <!-- Vault Shield & KPIs -->
+      <section class="ink-card">
+        <div class="section-head">
+          <span class="section-title">🛡️ MONTHLY TREASURY VAULT (INR ₹)</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label for="budgetCapInput" class="kpi-label">Budget Cap ₹</label>
+            <input id="budgetCapInput" type="number" min="100" step="100" value="5000" class="ink-input font-mono" style="width:110px; padding:4px 8px;" />
           </div>
         </div>
-
-        <div class="bar-track" style="height:18px; margin-bottom:12px;">
-          <div id="vaultBarFill" class="bar-fill" style="width:0%; background:var(--strike);"></div>
-        </div>
-
-        <div class="grid-4">
-          <div class="ink-box kpi-card">
-            <span class="kpi-label">Total Spent</span>
-            <span id="kpiTotalSpent" class="kpi-value">₹0</span>
+        <div class="card-pad" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="bar-track" style="height:16px;">
+            <div id="vaultBarFill" class="bar-fill" style="width:0%; background:var(--strike);"></div>
           </div>
-          <div class="ink-box kpi-card">
-            <span class="kpi-label">Remaining Budget</span>
-            <span id="kpiRemaining" class="kpi-value" style="color:var(--strike);">₹5,000</span>
+          <div class="grid-4">
+            <div class="ink-box kpi-card"><span class="kpi-label">Total Spent</span><span id="kpiTotalSpent" class="kpi-value">₹0</span></div>
+            <div class="ink-box kpi-card"><span class="kpi-label">Remaining</span><span id="kpiRemaining" class="kpi-value">₹5,000</span></div>
+            <div class="ink-box kpi-card"><span class="kpi-label">Safe Daily Spend</span><span id="kpiSafeDaily" class="kpi-value">₹161</span></div>
+            <div class="ink-box kpi-card"><span class="kpi-label">Active Day Spend</span><span id="kpiTodaySpend" class="kpi-value">₹0</span></div>
           </div>
-          <div class="ink-box kpi-card">
-            <span class="kpi-label">Safe Daily Spend</span>
-            <span id="kpiSafeDaily" class="kpi-value">₹161</span>
-          </div>
-          <div class="ink-box kpi-card">
-            <span class="kpi-label">Active Day Spend</span>
-            <span id="kpiTodaySpend" class="kpi-value">₹0</span>
-          </div>
+          <div id="paymentSplitPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
         </div>
       </section>
 
-      <!-- Quick-Add Expense + Payment Mode Split -->
+      <!-- Quick-Add Form + Charts -->
       <div class="grid-12">
-        <section class="ink-card card-pad col-span-5">
-          <div class="section-title" style="margin-bottom:12px;">➕ QUICK-ADD EXPENSE</div>
-          <form id="expenseForm" style="display:flex; flex-direction:column; gap:10px;">
+        <section class="ink-card col-span-5">
+          <div class="section-head">
+            <span class="section-title">➕ QUICK-ADD EXPENSE</span>
+            <span class="pill">Auto-checks #12</span>
+          </div>
+          <form id="expenseForm" class="card-pad" style="display:flex; flex-direction:column; gap:10px;">
             <div class="grid-2" style="gap:8px;">
               <div>
-                <label class="kpi-label">Day of Month</label>
-                <select id="expDaySelect" class="ink-select"></select>
+                <label class="kpi-label">Day</label>
+                <select id="expDaySelect" class="ink-select" style="margin-top:4px;"></select>
               </div>
               <div>
                 <label class="kpi-label">Amount (₹)</label>
-                <input id="expAmountInput" type="number" min="1" step="1" placeholder="e.g. 150" required class="ink-input font-mono" />
+                <input id="expAmountInput" type="number" min="1" step="1" required placeholder="e.g. 120" class="ink-input font-mono" style="margin-top:4px;" />
               </div>
             </div>
             <div class="grid-2" style="gap:8px;">
               <div>
                 <label class="kpi-label">Category</label>
-                <select id="expCatSelect" class="ink-select"></select>
+                <select id="expCatSelect" class="ink-select" style="margin-top:4px;"></select>
               </div>
               <div>
-                <label class="kpi-label">Payment Mode</label>
-                <select id="expModeSelect" class="ink-select">
-                  <option value="UPI">📲 UPI</option>
-                  <option value="Cash">💵 Cash</option>
-                  <option value="Card">💳 Card</option>
+                <label class="kpi-label">Mode</label>
+                <select id="expModeSelect" class="ink-select" style="margin-top:4px;">
+                  <option value="UPI">UPI</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Card">Card</option>
                 </select>
               </div>
             </div>
             <div>
-              <label class="kpi-label">Short Note</label>
-              <input id="expNoteInput" type="text" placeholder="e.g. Lunch, Rapido to college, Nuts pack..." class="ink-input" />
+              <label class="kpi-label">Note</label>
+              <input id="expNoteInput" type="text" placeholder="e.g. Mess lunch / Rapido to college" class="ink-input" style="margin-top:4px;" />
             </div>
-            <button type="submit" class="ink-btn ink-btn-primary" style="width:100%; padding:10px;">💰 Log Expense</button>
+            <button type="submit" class="ink-btn ink-btn-primary" style="padding:10px;">💰 Log Expense</button>
           </form>
-
-          <div style="margin-top:14px; padding-top:12px; border-top:2px solid var(--bg-muted);">
-            <div class="kpi-label" style="margin-bottom:6px;">Payment Mode Split</div>
-            <div id="paymentSplitPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-          </div>
         </section>
 
-        <!-- Visual Analytics: Donut + Daily Spend Bar -->
-        <section class="ink-card card-pad col-span-7" style="display:flex; flex-direction:column; gap:14px;">
-          <div class="section-title">📊 CATEGORY DONUT & DAILY SPEND</div>
-          <div class="grid-2" style="align-items:center;">
-            <div id="expenseDonutWrap" style="max-width:210px; margin:0 auto;"></div>
-            <div id="expenseLegendWrap" style="display:flex; flex-direction:column; gap:6px; font-size:11px; font-weight:700;"></div>
+        <section class="ink-card col-span-7">
+          <div class="section-head">
+            <span class="section-title">📊 CATEGORY DONUT &amp; DAILY SPEND</span>
           </div>
-          <div style="border-top:2px solid var(--bg-muted); padding-top:10px;">
-            <div class="kpi-label" style="margin-bottom:6px;">Daily Spend Bar Chart (Dashed Line = Daily Budget Avg)</div>
-            <div class="scroll-x">
-              <div id="expenseBarWrap" style="min-width:520px;"></div>
+          <div class="card-pad" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px;">
+              <div id="expenseDonutWrap" style="margin:0 auto;"></div>
+              <div id="expenseLegendWrap" style="flex:1; min-width:190px; display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:700;"></div>
             </div>
+            <div id="expenseBarWrap"></div>
           </div>
         </section>
       </div>
 
-      <!-- Searchable & Filterable Ledger -->
+      <!-- Searchable Ledger -->
       <section class="ink-card">
         <div class="section-head">
-          <div class="section-title">📒 EXPENSE LEDGER</div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <input id="expSearchInput" type="text" placeholder="Search notes..." class="ink-input" style="width:140px; padding:4px 8px;" />
-            <select id="expFilterCat" class="ink-select" style="width:auto; padding:4px 8px;"></select>
-            <select id="expFilterMode" class="ink-select" style="width:auto; padding:4px 8px;">
-              <option value="ALL">All Modes</option>
-              <option value="UPI">📲 UPI</option>
-              <option value="Cash">💵 Cash</option>
-              <option value="Card">💳 Card</option>
-            </select>
-            <button id="exportCsvBtn" type="button" class="ink-btn ink-btn-sm">📄 Export CSV</button>
-          </div>
+          <span class="section-title">📒 EXPENSE LEDGER</span>
+          <button id="exportCsvBtn" type="button" class="ink-btn ink-btn-sm">📄 Export CSV</button>
         </div>
-        <div id="expenseLedgerList" style="max-height:340px; overflow-y:auto;"></div>
+        <div class="card-pad" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input id="expSearchInput" type="text" placeholder="Search notes or category..." class="ink-input" style="flex:1; min-width:180px;" />
+            <select id="expFilterCat" class="ink-select" style="width:auto;"></select>
+            <select id="expFilterMode" class="ink-select" style="width:auto;">
+              <option value="ALL">All Modes</option>
+              <option value="UPI">UPI</option>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+          <div id="expenseLedgerList" class="ink-box" style="max-height:320px; overflow-y:auto;"></div>
+        </div>
       </section>
     </main>
 
     <!-- ============================================================
-         TAB 3: 🎓 ATTENDANCE LOG & LEAVE INSPECTOR
+         TAB 3: 🎓 ATTENDANCE LOG (85% SHIELD & LEAVE VAULT)
          ============================================================ -->
     <main id="tab-attendance" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:16px;">
 
-      <!-- 85% Shield & Smart Calculator -->
-      <section class="ink-card card-pad">
-        <div class="grid-12" style="align-items:center;">
-          <div class="col-span-4" style="display:flex; align-items:center; gap:16px;">
-            <div id="attGaugeWrap" style="width:110px; height:110px; flex-shrink:0;"></div>
-            <div style="display:flex; flex-direction:column; gap:6px;">
-              <div class="section-title">85% ATTENDANCE SHIELD</div>
-              <span id="attZoneBadge" class="pill">NO DATA YET</span>
-              <div id="attSmartCalc" style="font-size:12px; font-weight:700; color:var(--ink-secondary);">Mark days below to calculate safe leaves.</div>
+      <!-- 85% Shield Banner + 1-Tap Check-In -->
+      <section class="ink-card card-pad" style="display:flex; flex-wrap:wrap; align-items:center; gap:18px;">
+        <div id="attGaugeWrap" style="flex-shrink:0;"></div>
+        <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:6px;">
+          <span class="section-title">85% ATTENDANCE SHIELD</span>
+          <div><span id="attZoneBadge" class="pill">NO DATA YET</span></div>
+          <div id="attSmartCalc" class="section-sub">Mark your daily attendance below to activate the 85% Shield.</div>
+        </div>
+        <div style="flex:1.4; min-width:280px; display:flex; flex-direction:column; gap:10px;">
+          <div id="attSummaryPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          <div class="ink-box" style="padding:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="kpi-label">1-TAP CHECK-IN:</span>
+              <select id="attQuickDaySelect" class="ink-select" style="width:auto; padding:4px 8px;"></select>
             </div>
-          </div>
-
-          <div class="col-span-8" style="display:flex; flex-direction:column; gap:12px;">
-            <!-- Summary Pills -->
-            <div id="attSummaryPills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
-
-            <!-- 1-Tap Check-In Bar -->
-            <div class="ink-box card-pad" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span style="font-size:11px; font-weight:900; text-transform:uppercase;">1-Tap Check-In:</span>
-                <select id="attQuickDaySelect" class="ink-select" style="width:auto; padding:4px 8px;"></select>
-              </div>
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                <button type="button" class="ink-btn ink-btn-sm" data-quick-att="P" style="background:var(--strike); color:#fff;">✅ Present</button>
-                <button type="button" class="ink-btn ink-btn-sm" data-quick-att="A" style="background:var(--crimson); color:#fff;">❌ Absent (Reason)</button>
-                <button type="button" class="ink-btn ink-btn-sm" data-quick-att="H" style="background:var(--solid); color:#fff;">🌗 Half-Day</button>
-                <button type="button" class="ink-btn ink-btn-sm" data-quick-att="N" style="background:var(--slate); color:#fff;">🏖️ Holiday</button>
-              </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="ink-btn ink-btn-sm" data-quick-att="P" style="background:var(--strike); color:#fff;">✅ Present</button>
+              <button type="button" class="ink-btn ink-btn-sm" data-quick-att="A" style="background:var(--crimson); color:#fff;">❌ Absent (Reason)</button>
+              <button type="button" class="ink-btn ink-btn-sm" data-quick-att="H" style="background:var(--solid); color:#fff;">🌗 Half-Day</button>
+              <button type="button" class="ink-btn ink-btn-sm" data-quick-att="N" style="background:var(--slate); color:#fff;">🏖️ Holiday</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Calendar + Leave Vault -->
+      <!-- Interactive Calendar + Leave Vault ("When & Why") -->
       <div class="grid-12">
-        <!-- Monthly Attendance Calendar -->
-        <section class="ink-card card-pad col-span-7">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <div>
-              <div id="attCalTitle" class="section-title">📅 JANUARY 2027 CALENDAR</div>
-              <div class="section-sub">Click any date to mark Present / Absent / Half-Day / Holiday & add a leave reason</div>
-            </div>
-          </div>
-          <div class="cal-grid" style="margin-bottom:6px;">
-            <div class="cal-head">MON</div><div class="cal-head">TUE</div><div class="cal-head">WED</div>
-            <div class="cal-head">THU</div><div class="cal-head">FRI</div><div class="cal-head">SAT</div><div class="cal-head">SUN</div>
-          </div>
-          <div id="attCalendarGrid" class="cal-grid"></div>
-        </section>
-
-        <!-- Leave Vault & Reason Inspector -->
-        <section class="ink-card col-span-5" style="display:flex; flex-direction:column;">
+        <section class="ink-card col-span-7">
           <div class="section-head">
             <div>
-              <div class="section-title">🔍 LEAVE VAULT ("WHEN & WHY")</div>
-              <div class="section-sub">Inspect every Absent & Half-Day entry</div>
+              <div id="attCalTitle" class="section-title">📅 JANUARY 2027 CALENDAR</div>
+              <div class="section-sub">Click any date to mark Present / Absent / Half-Day / Holiday &amp; add a leave reason</div>
+            </div>
+          </div>
+          <div class="card-pad">
+            <div class="cal-grid" style="margin-bottom:6px;">
+              <div class="cal-head">MON</div><div class="cal-head">TUE</div><div class="cal-head">WED</div>
+              <div class="cal-head">THU</div><div class="cal-head">FRI</div><div class="cal-head">SAT</div><div class="cal-head">SUN</div>
+            </div>
+            <div id="attCalendarGrid" class="cal-grid"></div>
+          </div>
+        </section>
+
+        <section class="ink-card col-span-5">
+          <div class="section-head">
+            <div>
+              <div class="section-title">🔍 LEAVE VAULT ("WHEN &amp; WHY")</div>
+              <div class="section-sub">Inspect every Absent &amp; Half-Day entry</div>
             </div>
             <div style="display:flex; gap:4px;">
               <button id="leaveScopeMonthBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">Month</button>
               <button id="leaveScopeYearBtn" type="button" class="ink-btn ink-btn-sm">All 2027</button>
             </div>
           </div>
-
-          <div class="card-pad" style="display:flex; flex-direction:column; gap:10px; flex:1;">
-            <!-- Filters -->
+          <div class="card-pad" style="display:flex; flex-direction:column; gap:10px;">
             <div style="display:flex; gap:6px;">
               <input id="leaveSearchInput" type="text" placeholder="Search leave notes..." class="ink-input" />
-              <select id="leaveReasonFilter" class="ink-select" style="width:auto;"></select>
+              <select id="leaveReasonFilter" class="ink-select" style="width:140px;"></select>
             </div>
-
-            <!-- Leave Reason Breakdown Bar -->
             <div id="leaveBreakdownWrap" class="ink-box" style="padding:8px 10px;"></div>
-
-            <!-- Timeline List -->
             <div id="leaveTimelineList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
           </div>
         </section>
       </div>
     </main>
 
-  </div>
+  </div> <!-- /.app-shell -->
 
   <!-- ============================================================
+       DEDICATED FULL-PAGE PHONE WIDGET VIEW (?widget=1)
+       ============================================================ -->
+  <div id="phoneWidgetShell" class="hidden">
+    <div class="ink-card" style="padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <div style="display:flex; flex-direction:column; gap:2px;">
+        <div class="font-display" style="font-size:16px; line-height:1.1;">2027 COMMAND WIDGET</div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span id="widgetDayLabel" class="pill font-mono">JAN DAY 1</span>
+          <span id="widgetScorePill" class="pill font-mono">0 / 15</span>
+          <span id="widgetAttPill" class="pill font-mono">🎓 0%</span>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:5px;">
+        <button id="widgetDayPrev" type="button" class="ink-btn ink-btn-sm" title="Previous Day">◀</button>
+        <button id="widgetDayNext" type="button" class="ink-btn ink-btn-sm" title="Next Day">▶</button>
+        <button id="exitWidgetBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">↗ Full</button>
+      </div>
+    </div>
+
+    <div class="widget-quick-bar">
+      <button id="widgetWaterBtn" type="button" class="ink-btn" style="flex-direction:column; padding:8px 6px; gap:2px;">
+        <span style="font-size:15px;">💧 +250ml</span>
+        <span id="widgetWaterSub" class="font-mono" style="font-size:10px; opacity:0.8;">0.00 / 3.0L</span>
+      </button>
+      <button id="widgetNutsBtn" type="button" class="ink-btn" style="flex-direction:column; padding:8px 6px; gap:2px;">
+        <span style="font-size:15px;">🥜 Nuts</span>
+        <span id="widgetNutsSub" class="font-mono" style="font-size:10px; opacity:0.8;">Tap to log</span>
+      </button>
+      <button id="widgetPresentBtn" type="button" class="ink-btn" style="flex-direction:column; padding:8px 6px; gap:2px;">
+        <span style="font-size:15px;">✅ Present</span>
+        <span id="widgetAttSub" class="font-mono" style="font-size:10px; opacity:0.8;">1-Tap Mark</span>
+      </button>
+    </div>
+
+    <div id="widgetProtoList" class="widget-proto-list"></div>
+  </div>
+
+    <!-- ============================================================
        MODAL: SENKU'S LAB FOCUS TIMER
        ============================================================ -->
   <div id="timerModal" class="modal-backdrop hidden">
@@ -1280,22 +1328,20 @@
         <button id="closeTimerBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
       </div>
       <div class="modal-body" style="text-align:center;">
-        <div class="grid-4" style="gap:6px;">
+        <div style="text-align:left;">
+          <label class="kpi-label">Link to Protocol (Auto-checks on 00:00)</label>
+          <select id="timerProtocolSelect" class="ink-select" style="margin-top:4px;"></select>
+        </div>
+        <div id="timerDisplay" class="font-mono" style="font-size:52px; font-weight:900; padding:14px 0;">25:00</div>
+        <div id="timerStatus" class="pill" style="margin:0 auto;">Ready</div>
+        <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin-top:6px;">
           <button type="button" class="ink-btn ink-btn-sm timer-preset" data-min="10">10m</button>
           <button type="button" class="ink-btn ink-btn-sm timer-preset" data-min="15">15m</button>
           <button type="button" class="ink-btn ink-btn-sm timer-preset" data-min="25">25m</button>
           <button type="button" class="ink-btn ink-btn-sm timer-preset" data-min="30">30m</button>
         </div>
-        <div class="ink-box" style="padding:20px;">
-          <div id="timerDisplay" class="font-mono" style="font-size:48px; font-weight:900;">25:00</div>
-          <div id="timerStatus" class="section-sub">Ready to execute</div>
-        </div>
-        <div style="text-align:left; display:flex; flex-direction:column; gap:6px;">
-          <label class="kpi-label">Auto-Check Protocol at 00:00</label>
-          <select id="timerProtocolSelect" class="ink-select"></select>
-        </div>
-        <div style="display:flex; justify-content:center; gap:10px;">
-          <button id="timerStartBtn" type="button" class="ink-btn ink-btn-primary">▶ Start</button>
+        <div style="display:flex; justify-content:center; gap:8px; margin-top:8px;">
+          <button id="timerStartBtn" type="button" class="ink-btn ink-btn-primary" style="min-width:120px;">▶ Start</button>
           <button id="timerResetBtn" type="button" class="ink-btn">↺ Reset</button>
         </div>
       </div>
@@ -1303,38 +1349,44 @@
   </div>
 
   <!-- ============================================================
-       MODAL: EDIT PROTOCOLS
+       MODAL: AUDIO HUB (STARTUP AUTO-PLAY + E=mc² AUDIO)
        ============================================================ -->
-  <div id="editProtocolsModal" class="modal-backdrop hidden">
-    <div class="ink-card modal-panel" style="max-width:580px;">
+  <div id="audioModal" class="modal-backdrop hidden">
+    <div class="ink-card modal-panel" style="max-width:560px;">
       <div class="section-head">
-        <span class="section-title">✏️ EDIT PROTOCOLS</span>
-        <button id="closeEditProtocolsBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
+        <span class="section-title">🎵 AUDIO HUB (STARTUP &amp; E=mc²)</span>
+        <button id="closeAudioModalBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
       </div>
       <div class="modal-body">
-        <div id="editProtocolsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <!-- Slot 1: Startup / Page Open Audio -->
         <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:8px;">
-          <div class="section-title" style="font-size:12px;">Add New Protocol</div>
-          <div style="display:flex; gap:6px;">
-            <input id="newProtoIcon" type="text" value="⭐" maxlength="4" class="ink-input" style="width:52px; text-align:center;" />
-            <input id="newProtoTitle" type="text" placeholder="Title" class="ink-input" />
-            <select id="newProtoCat" class="ink-select" style="width:130px;">
-              <option value="Academics">Academics</option>
-              <option value="Fitness">Fitness</option>
-              <option value="Mind">Mind</option>
-              <option value="Tech">Tech</option>
-              <option value="Discipline">Discipline</option>
-            </select>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="section-title" style="font-size:12px;">🚀 SLOT 1: STARTUP / PAGE OPEN AUDIO</span>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; cursor:pointer;">
+              <input id="startupAutoPlayToggle" type="checkbox" checked /> Auto-play
+            </label>
           </div>
-          <div style="display:flex; gap:6px;">
-            <input id="newProtoSub" type="text" placeholder="Short subtitle" class="ink-input" />
-            <button id="addProtoBtn" type="button" class="ink-btn ink-btn-primary">+ Add</button>
+          <div id="savedStartupAudioName" class="section-sub">None attached yet</div>
+          <input id="startupAudioFileInput" type="file" accept="audio/*" class="ink-input" />
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button id="testStartupAudioBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">▶ Test Startup</button>
+            <button id="clearStartupAudioBtn" type="button" class="ink-btn ink-btn-sm" style="color:var(--crimson);">🗑️ Remove</button>
           </div>
         </div>
-      </div>
-      <div class="section-head" style="border-top:2px solid var(--border-ink); border-bottom:none; border-radius:0 0 14px 14px;">
-        <button id="restoreProtosBtn" type="button" class="ink-btn ink-btn-sm">↺ Restore Default 15</button>
-        <button id="saveEditProtocolsBtn" type="button" class="ink-btn ink-btn-primary">Done</button>
+
+        <!-- Slot 2: E=mc² Button Audio -->
+        <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:8px;">
+          <span class="section-title" style="font-size:12px;">⚡ SLOT 2: E=mc² STAMP AUDIO</span>
+          <div id="savedAudioName" class="section-sub">None attached yet</div>
+          <input id="customAudioFileInput" type="file" accept="audio/*" class="ink-input" />
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button id="testAudioBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">▶ Test E=mc²</button>
+            <button id="previewSynthBtn" type="button" class="ink-btn ink-btn-sm">🔔 Synth Chime</button>
+            <button id="clearAudioBtn" type="button" class="ink-btn ink-btn-sm" style="color:var(--crimson);">🗑️ Remove</button>
+          </div>
+        </div>
+
+        <button id="syncAudioBothBtn" type="button" class="ink-btn">🔗 Use Same File for Both Slots</button>
       </div>
     </div>
   </div>
@@ -1349,71 +1401,109 @@
         <button id="closeAttModalBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
       </div>
       <div class="modal-body">
-        <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
           <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="P">✅ Present</button>
           <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="A">❌ Absent</button>
-          <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="H">🌗 Half</button>
-          <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="N">🏖️ Hol</button>
-          <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="">Clear</button>
+          <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="H">🌗 Half-Day</button>
+          <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="N">🏖️ Holiday</button>
+          <button type="button" class="ink-btn ink-btn-sm att-status-opt" data-st="">⬜ Clear</button>
         </div>
-
-        <div id="attReasonSection" style="display:flex; flex-direction:column; gap:8px;">
-          <label class="kpi-label">Leave Reason Tag</label>
+        <div id="attReasonSection" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+          <span class="kpi-label">Why did you take leave?</span>
           <div id="attReasonChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-          <label class="kpi-label">Detailed Leave Note (Why did you take leave?)</label>
-          <textarea id="attNoteInput" rows="3" class="ink-textarea" placeholder="e.g. Visited home in Hosur / Fever, took rest..."></textarea>
+          <label class="kpi-label" for="attNoteInput">Optional Leave Note</label>
+          <textarea id="attNoteInput" rows="3" class="ink-textarea" placeholder="Add details (e.g. fever, family function, exam prep)..."></textarea>
         </div>
-
-        <button id="saveAttModalBtn" type="button" class="ink-btn ink-btn-primary" style="width:100%; padding:10px;">Save Attendance</button>
+        <button id="saveAttModalBtn" type="button" class="ink-btn ink-btn-primary" style="padding:10px;">💾 Save Attendance</button>
       </div>
     </div>
   </div>
 
   <!-- ============================================================
-       MODAL: AUDIO HUB (STARTUP AUDIO + E=mc² AUDIO IN INDEXEDDB)
+       MODAL: EDIT DAILY PROTOCOLS
        ============================================================ -->
-  <div id="audioModal" class="modal-backdrop hidden">
-    <div class="ink-card modal-panel" style="max-width:560px;">
+  <div id="editProtocolsModal" class="modal-backdrop hidden">
+    <div class="ink-card modal-panel" style="max-width:600px;">
       <div class="section-head">
-        <span class="section-title">🎵 AUDIO HUB (PERSISTENT)</span>
-        <button id="closeAudioModalBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
+        <span class="section-title">✏️ EDIT DAILY PROTOCOLS</span>
+        <button id="closeEditProtocolsBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
       </div>
       <div class="modal-body">
-        <div class="section-sub">
-          Attach any <strong>.mp3, .wav, .m4a, or .ogg</strong> file—saved persistently in your browser's IndexedDB.
+        <div id="editProtocolsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:8px;">
+          <span class="kpi-label">Add New Protocol</span>
+          <div style="display:flex; gap:6px;">
+            <input id="newProtoIcon" type="text" maxlength="4" placeholder="⭐" class="ink-input" style="width:52px; text-align:center;" />
+            <input id="newProtoTitle" type="text" placeholder="Protocol Title" class="ink-input" />
+            <select id="newProtoCat" class="ink-select" style="width:130px;">
+              <option value="Academics">Academics</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Mind">Mind</option>
+              <option value="Tech">Tech</option>
+              <option value="Discipline">Discipline</option>
+            </select>
+          </div>
+          <input id="newProtoSub" type="text" placeholder="Short subtitle / description" class="ink-input" />
+          <button id="addProtoBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">➕ Add Protocol</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <button id="restoreProtosBtn" type="button" class="ink-btn ink-btn-sm" style="color:var(--crimson);">↺ Restore Default 15</button>
+          <button id="saveEditProtocolsBtn" type="button" class="ink-btn ink-btn-primary">💾 Save &amp; Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: REAL-TIME CLOUD SYNC (PHONE ↔ LAPTOP)
+       ============================================================ -->
+  <div id="syncModal" class="modal-backdrop hidden">
+    <div class="ink-card modal-panel" style="max-width:560px;">
+      <div class="section-head">
+        <span class="section-title">☁️ REAL-TIME DEVICE SYNC (PHONE ↔ LAPTOP)</span>
+        <button id="closeSyncModalBtn" type="button" class="ink-btn ink-btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span class="section-title" style="font-size:12px;">CONNECTION STATUS</span>
+            <span id="syncStatusPill" class="pill font-mono">CONNECTING...</span>
+          </div>
+          <div id="syncStatusDesc" class="section-sub">Connecting to real-time cloud sync...</div>
+          <div style="font-size:10px; color:var(--ink-secondary); word-break:break-all;" class="font-mono">
+            Device Auth ID: <strong id="syncUserIdText">Initializing...</strong>
+          </div>
         </div>
 
-        <!-- Slot 1: Startup / Page Open Audio -->
+        <!-- Pair Phone & Laptop via Sync Code -->
         <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span class="section-title" style="font-size:12px;">🚀 SLOT 1: STARTUP / PAGE OPEN AUDIO</span>
-            <label style="display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:800; cursor:pointer;">
-              <input id="startupAutoPlayToggle" type="checkbox" checked style="width:15px; height:15px; accent-color:var(--emerald); cursor:pointer;" />
-              Auto-play on open
-            </label>
+          <span class="section-title" style="font-size:12px;">🔗 LINK PHONE &amp; LAPTOP (SHARED SYNC CODE)</span>
+          <div class="section-sub">
+            Enter the exact same secret <strong>Sync Code</strong> on both your phone and laptop. Any checkbox, expense, water log, or attendance change syncs live within a second!
           </div>
-          <div id="savedStartupAudioName" class="font-mono" style="font-size:12px; font-weight:800;">None attached yet</div>
-          <input id="startupAudioFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="ink-input" />
-          <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between;">
-            <button id="testStartupAudioBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">▶ Test Startup</button>
-            <button id="clearStartupAudioBtn" type="button" class="ink-btn ink-btn-sm" style="color:var(--crimson);">🗑️ Remove</button>
+          <div style="display:flex; gap:6px;">
+            <input id="syncCodeInput" type="text" placeholder="e.g. SHINOBI-0411" class="ink-input font-mono" style="text-transform:uppercase;" />
+            <button id="saveSyncCodeBtn" type="button" class="ink-btn ink-btn-primary">🔗 Link</button>
           </div>
-        </div>
-
-        <!-- Slot 2: E=mc² Stamp Audio -->
-        <div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span class="section-title" style="font-size:12px;">⚡ SLOT 2: E=mc² STAMP AUDIO</span>
-            <button id="syncAudioBothBtn" type="button" class="ink-btn ink-btn-sm">🔗 Use Same File for Both</button>
-          </div>
-          <div id="savedAudioName" class="font-mono" style="font-size:12px; font-weight:800;">None attached yet</div>
-          <input id="customAudioFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="ink-input" />
           <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between;">
             <div style="display:flex; gap:6px;">
-              <button id="testAudioBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">▶ Test E=mc²</button>
-              <button id="previewSynthBtn" type="button" class="ink-btn ink-btn-sm">🔔 Synth Chime</button>
+              <button id="genSyncCodeBtn" type="button" class="ink-btn ink-btn-sm">🎲 Generate Code</button>
+              <button id="copySyncCodeBtn" type="button" class="ink-btn ink-btn-sm">📋 Copy Code</button>
             </div>
-            <button id="clearAudioBtn" type="button" class="ink-btn ink-btn-sm" style="color:var(--crimson);">🗑️ Remove</button>
+            <button id="disconnectSyncBtn" type="button" class="ink-btn ink-btn-sm" style="color:var(--crimson);">🔌 Private Mode</button>
+          </div>
+        </div>
+
+        <!-- External Hosting (GitHub Pages) Cloud Config -->
+        <div id="extCloudConfigBox" class="ink-box card-pad hidden" style="display:flex; flex-direction:column; gap:8px;">
+          <span class="section-title" style="font-size:12px;">🌐 GITHUB PAGES / STANDALONE CLOUD CONFIG</span>
+          <div class="section-sub">
+            Running outside Gemini? Paste your free Cloud Web Config JSON below once on each device to enable live phone ↔ laptop sync on GitHub Pages.
+          </div>
+          <textarea id="extCloudConfigInput" rows="4" class="ink-textarea font-mono" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+          <div style="display:flex; justify-content:space-between; gap:6px;">
+            <button id="saveExtCloudBtn" type="button" class="ink-btn ink-btn-sm ink-btn-primary">💾 Connect Cloud</button>
+            <button id="clearExtCloudBtn" type="button" class="ink-btn ink-btn-sm" style="color:var(--crimson);">🗑️ Clear Config</button>
           </div>
         </div>
       </div>
@@ -1423,14 +1513,21 @@
   <div id="toastStack" class="toast-stack"></div>
   <canvas id="playerCardCanvas" width="1040" height="640" class="hidden"></canvas>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     (function () {
       "use strict";
 
       /* ============================================================
          1. CONSTANTS & DEFAULT DATA
          ============================================================ */
-      const STORAGE_KEY = "shinobi_cmd_center_2027_v1";
+      const APP_ID = typeof __app_id !== "undefined" ? __app_id : "shinobi-cmd-2027";
+      const DEVICE_ID = (typeof crypto !== "undefined" && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
       const MONTHS_2027 = [
         { key: "2027-01", label: "January 2027",   days: 31, boss: "Frost Ronin of Procrastination", icon: "❄️" },
@@ -1520,9 +1617,10 @@
       /* ============================================================
          2. APPLICATION STATE & STORAGE
          ============================================================ */
-      let store = loadStore();
+      let store = defaultStore();
       let activeTab = "protocol";
       let viewMode = "grid";
+      let isWidgetMode = new URLSearchParams(window.location.search).get("widget") === "1";
       let activeDay = 0; // 0-indexed day within current month
       let leaveScope = "month"; // "month" | "year"
       let editingAttDay = 0;
@@ -1533,23 +1631,60 @@
       let customAudioUrl = null, customAudioEl = null, customAudioName = "", customAudioBlob = null;
       let startupAudioUrl = null, startupAudioEl = null, startupAudioName = "", startupAudioBlob = null;
 
+      // Real-Time Cloud Sync State
+      let fbApp = null, auth = null, db = null, currentUser = null;
+      let unsubCloud = null;
+      let syncCode = "";
+      let syncState = "connecting"; // "connecting" | "live" | "needs-config" | "error"
+      let cloudPushTimer = null;
+      let isApplyingRemote = false;
+
       /* ============================================================
-         INDEXEDDB PERSISTENT AUDIO STORAGE (STARTUP + E=mc²)
+         INDEXEDDB PERSISTENT STORAGE (AUDIO CLIPS + SYNC META)
          ============================================================ */
       const AUDIO_DB_NAME = "shinobi_cmd_audio_db";
       const AUDIO_STORE = "clips";
+      const META_STORE = "meta";
 
       function openAudioDB() {
         return new Promise((resolve, reject) => {
-          const req = indexedDB.open(AUDIO_DB_NAME, 1);
+          const req = indexedDB.open(AUDIO_DB_NAME, 2);
           req.onupgradeneeded = () => {
             if (!req.result.objectStoreNames.contains(AUDIO_STORE)) {
               req.result.createObjectStore(AUDIO_STORE);
+            }
+            if (!req.result.objectStoreNames.contains(META_STORE)) {
+              req.result.createObjectStore(META_STORE);
             }
           };
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => reject(req.error);
         });
+      }
+
+      async function saveMeta(key, val) {
+        try {
+          const dbInst = await openAudioDB();
+          return new Promise((resolve) => {
+            const tx = dbInst.transaction(META_STORE, "readwrite");
+            if (val === null || val === undefined) tx.objectStore(META_STORE).delete(key);
+            else tx.objectStore(META_STORE).put(val, key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function loadMeta(key) {
+        try {
+          const dbInst = await openAudioDB();
+          return new Promise((resolve) => {
+            const tx = dbInst.transaction(META_STORE, "readonly");
+            const req = tx.objectStore(META_STORE).get(key);
+            req.onsuccess = () => resolve(req.result ?? null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) { return null; }
       }
 
       async function saveCustomAudio(file, slotKey = "emc2") {
@@ -1650,7 +1785,7 @@
       }
 
       /* ============================================================
-         3. STORAGE, DATA HELPERS & METRICS
+         3. STORAGE, REAL-TIME CLOUD SYNC & METRICS
          ============================================================ */
       function defaultStore() {
         return {
@@ -1663,28 +1798,181 @@
         };
       }
 
-      function loadStore() {
+      function normalizeStore(parsed) {
+        if (!parsed || typeof parsed !== "object") return defaultStore();
+        return {
+          ...defaultStore(),
+          ...parsed,
+          protocols: Array.isArray(parsed.protocols) && parsed.protocols.length
+            ? parsed.protocols
+            : DEFAULT_PROTOCOLS.map((p) => ({ ...p })),
+          months: parsed.months && typeof parsed.months === "object" ? parsed.months : {}
+        };
+      }
+
+      function sanitizeSyncCode(raw) {
+        return String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 32);
+      }
+
+      function updateSyncUI(detailMsg = "") {
+        const btn = document.getElementById("syncCloudBtn");
+        const pill = document.getElementById("syncStatusPill");
+        const desc = document.getElementById("syncStatusDesc");
+        const uidEl = document.getElementById("syncUserIdText");
+        if (uidEl) uidEl.textContent = currentUser ? currentUser.uid : "Not connected";
+
+        if (syncState === "live") {
+          const tag = syncCode ? `LIVE (${syncCode})` : "LIVE (PRIVATE)";
+          if (btn) btn.textContent = `🟢 ${tag}`;
+          if (pill) { pill.textContent = tag; pill.style.background = "var(--strike)"; pill.style.color = "#fff"; }
+          if (desc) desc.textContent = detailMsg || (syncCode
+            ? `Paired on Sync Code "${syncCode}". Changes sync automatically across all linked devices.`
+            : "Connected to your private cloud vault. Add a Sync Code below to link your phone & laptop.");
+        } else if (syncState === "needs-config") {
+          if (btn) btn.textContent = "☁️ Setup Sync";
+          if (pill) { pill.textContent = "SETUP NEEDED"; pill.style.background = "var(--solid)"; pill.style.color = "#fff"; }
+          if (desc) desc.textContent = detailMsg || "Paste your Cloud Web Config below to enable real-time sync on GitHub Pages.";
+        } else if (syncState === "error") {
+          if (btn) btn.textContent = "🔴 Sync Error";
+          if (pill) { pill.textContent = "OFFLINE / ERROR"; pill.style.background = "var(--crimson)"; pill.style.color = "#fff"; }
+          if (desc) desc.textContent = detailMsg || "Could not reach cloud sync. Check your connection or config.";
+        } else {
+          if (btn) btn.textContent = "☁️ Connecting...";
+          if (pill) { pill.textContent = "CONNECTING"; pill.style.background = "var(--bg-muted)"; pill.style.color = "var(--ink-primary)"; }
+          if (desc) desc.textContent = detailMsg || "Authenticating and linking to cloud sync...";
+        }
+      }
+
+      function getCloudDocRef() {
+        if (!db || !currentUser) return null;
+        if (syncCode) {
+          return doc(db, "artifacts", APP_ID, "public", "data", "command_center_sync", syncCode);
+        }
+        return doc(db, "artifacts", APP_ID, "users", currentUser.uid, "command_center", "state");
+      }
+
+      async function pushToCloud(forceImmediate = false) {
+        if (isApplyingRemote || !currentUser || !db) return;
+        const ref = getCloudDocRef();
+        if (!ref) return;
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultStore();
-          const parsed = JSON.parse(raw);
-          return {
-            ...defaultStore(),
-            ...parsed,
-            protocols: Array.isArray(parsed.protocols) && parsed.protocols.length
-              ? parsed.protocols
-              : DEFAULT_PROTOCOLS.map((p) => ({ ...p })),
-            months: parsed.months && typeof parsed.months === "object" ? parsed.months : {}
-          };
-        } catch (_) {
-          return defaultStore();
+          await setDoc(ref, {
+            payload: JSON.stringify(store),
+            updatedAt: Date.now(),
+            updatedBy: DEVICE_ID
+          });
+          if (forceImmediate) updateSyncUI();
+        } catch (err) {
+          syncState = "error";
+          updateSyncUI("Sync write failed: " + (err?.message || "Permission or network issue."));
         }
       }
 
       function saveStore() {
+        if (isApplyingRemote) return;
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => {
+          pushToCloud(false);
+        }, 220);
+      }
+
+      function subscribeCloudDoc() {
+        if (unsubCloud) { unsubCloud(); unsubCloud = null; }
+        if (!currentUser || !db) return;
+        const ref = getCloudDocRef();
+        if (!ref) return;
+
+        let firstSnap = true;
+        unsubCloud = onSnapshot(
+          ref,
+          (snap) => {
+            syncState = "live";
+            if (snap.exists()) {
+              const data = snap.data();
+              if (data && data.payload && (firstSnap || data.updatedBy !== DEVICE_ID)) {
+                try {
+                  isApplyingRemote = true;
+                  store = normalizeStore(JSON.parse(data.payload));
+                  const mSel = document.getElementById("monthSelect");
+                  if (mSel) mSel.value = store.currentMonth;
+                  renderAll();
+                  if (!firstSnap) showToast("☁️ Live update synced from your other device!");
+                } catch (_) {
+                } finally {
+                  isApplyingRemote = false;
+                }
+              }
+            } else {
+              // Seed new cloud vault with current state
+              pushToCloud(true);
+            }
+            firstSnap = false;
+            updateSyncUI();
+          },
+          (err) => {
+            syncState = "error";
+            updateSyncUI("Cloud listener error: " + (err?.message || "Check connection."));
+          }
+        );
+      }
+
+      async function initCloudSync(customConfig = null) {
+        const hasEnvConfig = typeof __firebase_config !== "undefined" && __firebase_config;
+        const extBox = document.getElementById("extCloudConfigBox");
+        if (extBox) extBox.classList.toggle("hidden", Boolean(hasEnvConfig));
+
+        let config = null;
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-        } catch (_) {}
+          if (hasEnvConfig) {
+            config = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+          } else if (customConfig) {
+            config = customConfig;
+          }
+        } catch (_) {
+          config = null;
+        }
+
+        if (!config || !config.apiKey || !config.projectId) {
+          syncState = "needs-config";
+          updateSyncUI();
+          return;
+        }
+
+        try {
+          syncState = "connecting";
+          updateSyncUI();
+          fbApp = initializeApp(config, `cmd-${Date.now()}`);
+          auth = getAuth(fbApp);
+          db = getFirestore(fbApp);
+
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          if (!currentUser) throw new Error("Authentication failed.");
+
+          subscribeCloudDoc();
+        } catch (err) {
+          syncState = "error";
+          updateSyncUI("Cloud auth failed: " + (err?.message || "Check config & anonymous sign-in."));
+        }
+      }
+
+      async function bootstrapCloudSync() {
+        const savedCode = await loadMeta("syncCode");
+        if (savedCode) {
+          syncCode = sanitizeSyncCode(savedCode);
+          const inp = document.getElementById("syncCodeInput");
+          if (inp) inp.value = syncCode;
+        }
+        const savedExtCfg = await loadMeta("extCloudConfig");
+        if (savedExtCfg) {
+          const ta = document.getElementById("extCloudConfigInput");
+          if (ta) ta.value = JSON.stringify(savedExtCfg, null, 2);
+        }
+        await initCloudSync(savedExtCfg);
       }
 
       function getMonthMeta(key = store.currentMonth) {
@@ -1925,474 +2213,50 @@
         renderProtocolTab();
         renderTreasuryTab();
         renderAttendanceTab();
+
+        // Phone Widget Mode Toggle & Render
+        document.body.classList.toggle("widget-mode", isWidgetMode);
+        const wShell = document.getElementById("phoneWidgetShell");
+        if (wShell) wShell.classList.toggle("hidden", !isWidgetMode);
+        if (isWidgetMode) renderPhoneWidget();
       }
 
-      /* ---------- TAB 1: PROTOCOL HQ ---------- */
-      function renderProtocolTab() {
+      function renderPhoneWidget() {
         const meta = getMonthMeta();
         const m = getMonthData();
         const pm = getProtocolMetrics();
+        const att = getAttendanceStats("month");
+        const dayScore = pm.scores[activeDay] || 0;
 
-        // Boss Bar
-        document.getElementById("bossIcon").textContent = meta.icon;
-        document.getElementById("bossName").textContent = `${meta.label.split(" ")[0].toUpperCase()} BOSS: ${meta.boss.toUpperCase()}`;
-        document.getElementById("bossHpText").textContent = `${pm.bossHp} / ${BOSS_MAX_HP} HP`;
-        document.getElementById("bossHpFill").style.width = `${Math.round((pm.bossHp / BOSS_MAX_HP) * 100)}%`;
-        document.getElementById("bossDefeatedBadge").classList.toggle("hidden", !pm.bossDefeated);
+        document.getElementById("widgetDayLabel").textContent = `${meta.label.split(" ")[0].slice(0, 3).toUpperCase()} DAY ${activeDay + 1}`;
+        document.getElementById("widgetScorePill").textContent = `${dayScore} / ${pm.maxP}`;
 
-        // Side Quest
-        const qIdx = m.sideQuestIdx[activeDay] ?? (activeDay % SIDE_QUESTS.length);
-        const qDone = m.sideQuests[activeDay];
-        document.getElementById("sideQuestText").textContent = SIDE_QUESTS[qIdx];
-        const qBtn = document.getElementById("claimQuestBtn");
-        qBtn.textContent = qDone ? "☑ Claimed" : "☐ Claim";
-        qBtn.style.background = qDone ? "var(--strike)" : "var(--bg-surface)";
-        qBtn.style.color = qDone ? "#fff" : "var(--ink-primary)";
+        const attPill = document.getElementById("widgetAttPill");
+        attPill.textContent = `🎓 ${att.pct}%`;
+        attPill.style.borderColor = att.working === 0 ? "var(--border-ink)" : att.pct >= 85 ? "var(--strike)" : "var(--crimson)";
 
-        // Hydration Flask
-        const targetMl = (m.waterTargetL || 3.0) * 1000;
-        const curMl = m.waterMl[activeDay] || 0;
-        const pct = Math.min(100, Math.round((curMl / targetMl) * 100));
-        document.getElementById("waterTargetSlider").value = String(m.waterTargetL || 3.0);
-        document.getElementById("waterTargetLabel").textContent = `${(m.waterTargetL || 3.0).toFixed(1)} L`;
-        document.getElementById("waterStatusPill").textContent = `${(curMl / 1000).toFixed(2)}L / ${(targetMl / 1000).toFixed(1)}L (${pct}%)`;
-        const fillH = Math.round((pct / 100) * 114);
-        const topY = 130 - fillH;
-        document.getElementById("flaskLiquidRect").setAttribute("y", String(topY));
-        document.getElementById("flaskLiquidRect").setAttribute("height", String(fillH));
-        document.getElementById("flaskWavePath").setAttribute("d",
-          `M0 ${topY} Q10 ${topY - 4} 20 ${topY} T40 ${topY} T60 ${topY} T80 ${topY} T100 ${topY} T120 ${topY} T140 ${topY} V145 H0 Z`
-        );
+        const curMl = Number(m.waterMl[activeDay]) || 0;
+        const targetL = Number(m.waterTargetL) || 3.0;
+        document.getElementById("widgetWaterSub").textContent = `${(curMl / 1000).toFixed(2)} / ${targetL.toFixed(1)}L`;
 
-        // Dry Fruits & Nuts Pod
-        const dayNuts = m.nuts[activeDay] || {};
-        document.getElementById("nutsGrid").innerHTML = NUT_ITEMS.map((item) => `
-          <button type="button" class="nut-chip ${dayNuts[item.id] ? "active" : ""}" data-nut="${item.id}">
-            <span style="font-size:18px;">${item.emoji}</span>
-            <span>${item.label}</span>
-          </button>
-        `).join("");
+        const nutsDone = Boolean(m.grid[7]?.[activeDay]);
+        const nutsBtn = document.getElementById("widgetNutsBtn");
+        nutsBtn.classList.toggle("ink-btn-primary", nutsDone);
+        document.getElementById("widgetNutsSub").textContent = nutsDone ? "Done ✓" : "Tap to log";
 
-        let nutStreak = 0;
-        for (let d = activeDay; d >= 0; d--) {
-          if (Object.values(m.nuts[d] || {}).some(Boolean)) nutStreak++;
-          else break;
-        }
-        document.getElementById("nutsStreakPill").textContent = `🔥 ${nutStreak}d Streak`;
+        const todayAtt = m.attendance[String(activeDay + 1)]?.status || "";
+        const presBtn = document.getElementById("widgetPresentBtn");
+        presBtn.style.background = todayAtt === "P" ? "var(--strike)" : "var(--bg-surface)";
+        presBtn.style.color = todayAtt === "P" ? "#ffffff" : "var(--ink-primary)";
+        document.getElementById("widgetAttSub").textContent = todayAtt === "P" ? "Marked ✓" : (todayAtt ? `Status: ${todayAtt}` : "1-Tap Mark");
 
-        // View Toggle
-        document.getElementById("viewGridBtn").classList.toggle("ink-btn-primary", viewMode === "grid");
-        document.getElementById("viewFocusBtn").classList.toggle("ink-btn-primary", viewMode === "focus");
-        document.getElementById("gridViewContainer").classList.toggle("hidden", viewMode !== "grid");
-        document.getElementById("focusViewContainer").classList.toggle("hidden", viewMode !== "focus");
-        document.getElementById("protocolHeading").textContent = `⚔️ DAILY PROTOCOLS (${pm.maxP} TASKS)`;
-
-        if (viewMode === "grid") renderProtocolGrid(meta, m, pm);
-        else renderFocusView(m, pm);
-
-        renderProgressChart(meta, pm);
-        renderRadarChart(pm);
-        renderRoadmap(pm);
-      }
-
-      function renderProtocolGrid(meta, m, pm) {
-        let head = `<th class="sticky-col" style="padding:10px 12px; font-size:11px; font-weight:900;">PROTOCOL</th>`;
-        for (let d = 0; d < meta.days; d++) {
-          head += `<th class="font-mono" style="text-align:center; padding:6px 2px; font-size:11px; font-weight:900; ${d === activeDay ? "background:var(--bg-muted);" : ""}">${d + 1}</th>`;
-        }
-        document.getElementById("protocolHeadRow").innerHTML = head;
-
-        document.getElementById("protocolBodyRows").innerHTML = store.protocols.map((p, idx) => {
-          let cells = `<td class="sticky-col" style="padding:7px 12px;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span>${p.icon}</span>
-              <div>
-                <div style="font-size:12px; font-weight:800;">${idx + 1}. ${p.title}</div>
-                <div style="font-size:10px; color:var(--ink-secondary);">${p.sub}</div>
-              </div>
-            </div>
-          </td>`;
-          for (let d = 0; d < meta.days; d++) {
-            const c = Boolean(m.grid[p.id]?.[d]);
-            cells += `<td style="text-align:center; padding:4px 2px;">
-              <button type="button" class="cell-btn ${c ? "checked" : ""}" data-pid="${p.id}" data-day="${d}">${c ? "✓" : ""}</button>
-            </td>`;
-          }
-          return `<tr>${cells}</tr>`;
-        }).join("");
-
-        let tot = `<td class="sticky-col" style="padding:8px 12px; font-size:11px; font-weight:900; background:var(--bg-muted);">TOTAL SCORE / ${pm.maxP}</td>`;
-        let stp = `<td class="sticky-col" style="padding:6px 12px; font-size:10px; font-weight:800; color:var(--ink-secondary);">HANKO STAMP</td>`;
-        for (let d = 0; d < meta.days; d++) {
-          const s = pm.scores[d];
-          const col = s >= pm.strikeMin ? "var(--strike)" : s >= pm.solidMin ? "var(--solid)" : s > 0 ? "var(--warm)" : "var(--ink-secondary)";
-          tot += `<td class="font-mono" style="text-align:center; padding:6px 2px; font-size:11px; font-weight:900; color:${col};">${s}</td>`;
-          const badge = s === pm.maxP ? `<span class="hanko-stamp hanko-stamp-10b">10B%</span>` : s >= pm.strikeMin ? `<span class="hanko-stamp">CLR</span>` : `<span style="opacity:0.25;">·</span>`;
-          stp += `<td style="text-align:center; padding:4px 1px;">${badge}</td>`;
-        }
-        document.getElementById("protocolTotalRow").innerHTML = tot;
-        document.getElementById("protocolStampRow").innerHTML = stp;
-      }
-
-      function renderFocusView(m, pm) {
-        const s = pm.scores[activeDay];
-        document.getElementById("focusScoreBadge").textContent = `${s} / ${pm.maxP}`;
-        document.getElementById("focusStampSlot").innerHTML = s === pm.maxP
-          ? `<span class="hanko-stamp hanko-stamp-10b" style="font-size:10px; padding:3px 6px;">10B%</span>`
-          : s >= pm.strikeMin ? `<span class="hanko-stamp" style="font-size:10px; padding:3px 6px;">CLEARED</span>` : "";
-
-        document.getElementById("focusCardsGrid").innerHTML = STAT_CATS.map((cat) => {
-          const items = store.protocols.filter((p) => p.cat === cat);
-          if (!items.length) return "";
-          return `<div class="ink-box card-pad" style="display:flex; flex-direction:column; gap:8px;">
-            <div class="kpi-label">${cat}</div>
-            ${items.map((p) => {
-              const c = Boolean(m.grid[p.id]?.[activeDay]);
-              return `<button type="button" class="ink-btn ${c ? "ink-btn-primary" : ""}" data-focus-pid="${p.id}" style="justify-content:space-between; width:100%; padding:10px 12px;">
-                <span style="display:flex; align-items:center; gap:8px; text-align:left;">
-                  <span>${p.icon}</span>
-                  <span><div style="font-size:12px;">${p.title}</div><div style="font-size:10px; opacity:0.75;">${p.sub}</div></span>
-                </span>
-                <span class="font-mono">${c ? "✓" : "○"}</span>
-              </button>`;
-            }).join("")}
-          </div>`;
-        }).join("");
-
-        document.getElementById("focusMoodRow").innerHTML = MOODS.map((mo) => `
-          <button type="button" class="ink-btn ink-btn-sm ${m.moods[activeDay] === mo.id ? "ink-btn-primary" : ""}" data-mood="${mo.id}" style="flex-direction:column; padding:6px 2px;">
-            <span style="font-size:16px;">${mo.emoji}</span>
-            <span style="font-size:9px;">${mo.label}</span>
-          </button>
-        `).join("");
-
-        document.getElementById("focusScreenRow").innerHTML = SCREEN_HOURS.map((h, i) => `
-          <button type="button" class="ink-btn ink-btn-sm ${m.screenTime[activeDay] === i ? "ink-btn-primary" : ""}" data-st="${i}">${h}</button>
-        `).join("");
-
-        document.getElementById("focusJournalInput").value = m.notes[activeDay] || "";
-      }
-
-      function renderProgressChart(meta, pm) {
-        const active = pm.scores.filter((s) => s > 0);
-        const avg = active.length ? (active.reduce((a, b) => a + b, 0) / active.length).toFixed(1) : "0.0";
-        document.getElementById("avgScorePill").textContent = `Avg: ${avg} / ${pm.maxP}`;
-
-        const W = 860, H = 220, pL = 42, pR = 16, pT = 16, pB = 26;
-        const gx = (i) => pL + (i / (meta.days - 1)) * (W - pL - pR);
-        const gy = (v) => pT + ((pm.maxP - v) / Math.max(1, pm.maxP - 1)) * (H - pT - pB);
-
-        let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto">`;
-        for (let v = 1; v <= pm.maxP; v += 2) {
-          svg += `<text x="26" y="${gy(v) + 3}" text-anchor="end" font-size="9" font-weight="800" fill="var(--ink-secondary)">${v}</text>`;
-        }
-        for (let d = 0; d < meta.days; d++) {
-          svg += `<text x="${gx(d)}" y="${H - 8}" text-anchor="middle" font-size="9" font-weight="800" fill="var(--ink-secondary)">${d + 1}</text>`;
-          for (let v = 1; v <= pm.maxP; v += 2) {
-            svg += `<circle cx="${gx(d)}" cy="${gy(v)}" r="1.2" fill="var(--ink-secondary)" fill-opacity="0.25" />`;
-          }
-        }
-        const pts = pm.scores.map((s, d) => s > 0 ? { x: gx(d), y: gy(s), s } : null).filter(Boolean);
-        if (pts.length > 1) {
-          svg += `<polyline points="${pts.map((p) => `${p.x},${p.y}`).join(" ")}" fill="none" stroke="var(--ink-primary)" stroke-width="2.2" />`;
-        }
-        pts.forEach((p) => {
-          const col = p.s >= pm.strikeMin ? "var(--strike)" : p.s >= pm.solidMin ? "var(--solid)" : "var(--warm)";
-          svg += `<circle cx="${p.x}" cy="${p.y}" r="5" fill="${col}" stroke="var(--bg-surface)" stroke-width="1.8" />`;
-        });
-        svg += `</svg>`;
-        document.getElementById("progressSvgWrap").innerHTML = svg;
-      }
-
-      function renderRadarChart(pm) {
-        const avg = Math.round(pm.catStats.reduce((a, b) => a + b.pct, 0) / pm.catStats.length);
-        document.getElementById("radarSyncPill").textContent = `${avg}% Sync`;
-        const S = 260, cx = 130, cy = 134, R = 84;
-        const pt = (i, r) => {
-          const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-          return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
-        };
-        let svg = `<svg viewBox="0 0 ${S} ${S}" width="100%" height="auto">`;
-        [0.25, 0.5, 0.75, 1].forEach((lv) => {
-          svg += `<polygon points="${[0,1,2,3,4].map((i) => { const p = pt(i, R * lv); return `${p.x},${p.y}`; }).join(" ")}" fill="none" stroke="var(--ink-secondary)" stroke-opacity="0.28" />`;
-        });
-        pm.catStats.forEach((st, i) => {
-          const o = pt(i, R), l = pt(i, R + 22);
-          svg += `<line x1="${cx}" y1="${cy}" x2="${o.x}" y2="${o.y}" stroke="var(--ink-secondary)" stroke-opacity="0.25" />`;
-          svg += `<text x="${l.x}" y="${l.y + 3}" text-anchor="middle" font-size="9" font-weight="900" fill="var(--ink-primary)">${st.cat.toUpperCase()} ${st.pct}%</text>`;
-        });
-        const poly = pm.catStats.map((st, i) => { const p = pt(i, R * Math.max(0.08, st.pct / 100)); return `${p.x},${p.y}`; }).join(" ");
-        svg += `<polygon points="${poly}" fill="var(--emerald)" fill-opacity="0.3" stroke="var(--emerald)" stroke-width="2.4" />`;
-        svg += `</svg>`;
-        document.getElementById("radarSvgWrap").innerHTML = svg;
-      }
-
-      function renderRoadmap(pm) {
-        const count = pm.roadmap.filter((n) => n.unlocked).length;
-        document.getElementById("roadmapPill").textContent = `${count} / ${pm.roadmap.length} Crafted`;
-        document.getElementById("roadmapGrid").innerHTML = pm.roadmap.map((n) => `
-          <div class="roadmap-node ${n.unlocked ? "unlocked" : ""}">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:18px;">${n.icon}</span>
-              <span class="font-mono" style="font-size:9px; font-weight:900; color:${n.unlocked ? "var(--emerald)" : "var(--ink-secondary)"};">${n.unlocked ? "CRAFTED" : `${Math.min(n.cur, n.req)}/${n.req}`}</span>
-            </div>
-            <div>
-              <div style="font-size:11px; font-weight:900;">${n.title}</div>
-              <div style="font-size:9px; color:var(--ink-secondary);">${n.desc}</div>
-            </div>
-          </div>
-        `).join("");
-      }
-
-      /* ---------- TAB 2: TREASURY (EXPENSES) ---------- */
-      function renderTreasuryTab() {
-        const meta = getMonthMeta();
-        const m = getMonthData();
-        const cap = Math.max(100, Number(m.budgetCap) || 5000);
-        document.getElementById("budgetCapInput").value = String(cap);
-
-        const totalSpent = m.expenses.reduce((a, e) => a + Number(e.amount), 0);
-        const remaining = cap - totalSpent;
-        const pct = Math.min(100, Math.round((totalSpent / cap) * 100));
-        const daysLeft = Math.max(1, meta.days - activeDay);
-        const safeDaily = Math.max(0, Math.round(remaining / daysLeft));
-        const todaySpend = m.expenses.filter((e) => e.day === activeDay + 1).reduce((a, e) => a + Number(e.amount), 0);
-
-        const bar = document.getElementById("vaultBarFill");
-        bar.style.width = `${pct}%`;
-        bar.style.background = pct >= 90 ? "var(--crimson)" : pct >= 65 ? "var(--solid)" : "var(--strike)";
-
-        document.getElementById("kpiTotalSpent").textContent = `₹${totalSpent.toLocaleString("en-IN")}`;
-        const remEl = document.getElementById("kpiRemaining");
-        remEl.textContent = `${remaining < 0 ? "-" : ""}₹${Math.abs(remaining).toLocaleString("en-IN")}`;
-        remEl.style.color = remaining < 0 ? "var(--crimson)" : "var(--strike)";
-        document.getElementById("kpiSafeDaily").textContent = `₹${safeDaily.toLocaleString("en-IN")}`;
-        document.getElementById("kpiTodaySpend").textContent = `₹${todaySpend.toLocaleString("en-IN")}`;
-
-        // Payment mode split
-        const modes = { UPI: 0, Cash: 0, Card: 0 };
-        m.expenses.forEach((e) => { modes[e.mode] = (modes[e.mode] || 0) + Number(e.amount); });
-        document.getElementById("paymentSplitPills").innerHTML = Object.entries(modes).map(([k, v]) =>
-          `<span class="pill font-mono">${k}: ₹${v.toLocaleString("en-IN")}</span>`
-        ).join("");
-
-        // Category Donut Chart
-        const byCat = EXPENSE_CATS.map((c) => ({
-          ...c,
-          total: m.expenses.filter((e) => e.cat === c.id).reduce((a, e) => a + Number(e.amount), 0)
-        })).filter((c) => c.total > 0);
-
-        const r = 64, circ = 2 * Math.PI * r;
-        let offset = 0;
-        let donut = `<svg viewBox="0 0 160 160" width="160" height="160">
-          <circle cx="80" cy="80" r="${r}" fill="none" stroke="var(--bg-muted)" stroke-width="22" />`;
-        byCat.forEach((c) => {
-          const frac = totalSpent > 0 ? c.total / totalSpent : 0;
-          const dash = frac * circ;
-          donut += `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${c.color}" stroke-width="22"
-            stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)" />`;
-          offset += dash;
-        });
-        donut += `<text x="80" y="78" text-anchor="middle" font-size="11" font-weight="900" fill="var(--ink-secondary)">SPENT</text>
-          <text x="80" y="94" text-anchor="middle" font-size="14" font-weight="900" fill="var(--ink-primary)">₹${totalSpent}</text></svg>`;
-        document.getElementById("expenseDonutWrap").innerHTML = donut;
-
-        document.getElementById("expenseLegendWrap").innerHTML = byCat.length
-          ? byCat.map((c) => `<div style="display:flex; justify-content:space-between; align-items:center;">
-              <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c.color};margin-right:6px;"></span>${c.icon} ${c.label}</span>
-              <span class="font-mono">₹${c.total} (${Math.round((c.total / totalSpent) * 100)}%)</span>
-            </div>`).join("")
-          : `<div class="section-sub">Log expenses to see category breakdown.</div>`;
-
-        // Daily Spend Bar Chart
-        const daily = Array(meta.days).fill(0);
-        m.expenses.forEach((e) => { if (e.day >= 1 && e.day <= meta.days) daily[e.day - 1] += Number(e.amount); });
-        const dailyCap = cap / meta.days;
-        const maxVal = Math.max(dailyCap * 1.4, ...daily, 100);
-        const bw = 540, bh = 120;
-        const capY = bh - 18 - (dailyCap / maxVal) * (bh - 28);
-        let bSvg = `<svg viewBox="0 0 ${bw} ${bh}" width="100%" height="auto">
-          <line x1="0" y1="${capY}" x2="${bw}" y2="${capY}" stroke="var(--crimson)" stroke-dasharray="4 3" stroke-width="1.2" />`;
-        const step = bw / meta.days;
-        daily.forEach((v, i) => {
-          const h = (v / maxVal) * (bh - 28);
-          const col = v > dailyCap ? "var(--crimson)" : "var(--emerald)";
-          bSvg += `<rect x="${i * step + 2}" y="${bh - 18 - h}" width="${Math.max(4, step - 4)}" height="${h}" rx="2" fill="${col}" />`;
-          if ((i + 1) % 3 === 1) bSvg += `<text x="${i * step + step / 2}" y="${bh - 4}" text-anchor="middle" font-size="8" font-weight="800" fill="var(--ink-secondary)">${i + 1}</text>`;
-        });
-        bSvg += `</svg>`;
-        document.getElementById("expenseBarWrap").innerHTML = bSvg;
-
-        // Ledger
-        const q = (document.getElementById("expSearchInput").value || "").toLowerCase();
-        const fCat = document.getElementById("expFilterCat").value || "ALL";
-        const fMode = document.getElementById("expFilterMode").value || "ALL";
-        const filtered = m.expenses.filter((e) =>
-          (fCat === "ALL" || e.cat === fCat) &&
-          (fMode === "ALL" || e.mode === fMode) &&
-          (!q || (e.note || "").toLowerCase().includes(q))
-        ).sort((a, b) => b.day - a.day || b.id - a.id);
-
-        document.getElementById("expenseLedgerList").innerHTML = filtered.length
-          ? filtered.map((e) => {
-              const c = EXPENSE_CATS.find((x) => x.id === e.cat) || EXPENSE_CATS[7];
-              return `<div class="ledger-row">
-                <div style="display:flex; align-items:center; gap:10px;">
-                  <span style="font-size:18px;">${c.icon}</span>
-                  <div>
-                    <div style="font-size:12px; font-weight:800;">${e.note || c.label}</div>
-                    <div style="font-size:10px; color:var(--ink-secondary);">Day ${e.day} · ${c.label} · ${e.mode}</div>
-                  </div>
-                </div>
-                <div style="display:flex; align-items:center; gap:10px;">
-                  <span class="font-mono" style="font-size:13px; font-weight:900;">₹${Number(e.amount).toLocaleString("en-IN")}</span>
-                  <button type="button" class="ink-btn ink-btn-sm" data-del-exp="${e.id}" style="color:var(--crimson);">✕</button>
-                </div>
-              </div>`;
-            }).join("")
-          : `<div class="card-pad section-sub" style="text-align:center;">No expenses logged matching these filters.</div>`;
-      }
-
-      /* ---------- TAB 3: ATTENDANCE LOG ---------- */
-      function renderAttendanceTab() {
-        const meta = getMonthMeta();
-        const m = getMonthData();
-        const st = getAttendanceStats("month");
-
-        // Circular Gauge (85% Shield)
-        const r = 42, circ = 2 * Math.PI * r;
-        const dash = (st.pct / 100) * circ;
-        const col = st.working === 0 ? "var(--slate)" : st.pct >= 85 ? "var(--strike)" : "var(--crimson)";
-        const markerAngle = (-90 + 0.85 * 360) * (Math.PI / 180);
-        const mx1 = 55 + (r - 7) * Math.cos(markerAngle), my1 = 55 + (r - 7) * Math.sin(markerAngle);
-        const mx2 = 55 + (r + 7) * Math.cos(markerAngle), my2 = 55 + (r + 7) * Math.sin(markerAngle);
-        document.getElementById("attGaugeWrap").innerHTML = `
-          <svg viewBox="0 0 110 110" width="110" height="110">
-            <circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--bg-muted)" stroke-width="11" />
-            <circle cx="55" cy="55" r="${r}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round"
-              stroke-dasharray="${dash} ${circ - dash}" transform="rotate(-90 55 55)" />
-            <line x1="${mx1}" y1="${my1}" x2="${mx2}" y2="${my2}" stroke="var(--border-ink)" stroke-width="2.5" stroke-linecap="round" />
-            <text x="55" y="60" text-anchor="middle" font-size="20" font-weight="900" fill="var(--ink-primary)">${st.pct}%</text>
-          </svg>`;
-
-        const zone = document.getElementById("attZoneBadge");
-        const calc = document.getElementById("attSmartCalc");
-        if (st.working === 0) {
-          zone.textContent = "NO DATA YET"; zone.style.background = "var(--bg-muted)"; zone.style.color = "var(--ink-primary)";
-          calc.textContent = "Mark your daily attendance below to activate the 85% Shield.";
-        } else if (st.pct >= 85) {
-          zone.textContent = "SHIELD INTACT (≥85%)";
-          zone.style.background = "var(--strike)"; zone.style.color = "#fff";
-          const safeBunks = Math.max(0, Math.floor((st.effectivePresent / 0.85) - st.working));
-          calc.textContent = `You can safely take ${safeBunks} leave${safeBunks === 1 ? "" : "s"} and stay ≥ 85%.`;
-        } else {
-          zone.textContent = "SHIELD BREACHED (<85%)"; zone.style.background = "var(--crimson)"; zone.style.color = "#fff";
-          const needed = Math.max(1, Math.ceil((0.85 * st.working - st.effectivePresent) / 0.15));
-          calc.textContent = `Attend the next ${needed} consecutive class day${needed === 1 ? "" : "s"} to restore 85% Shield.`;
-        }
-
-        document.getElementById("attSummaryPills").innerHTML = `
-          <span class="pill font-mono">Working: ${st.working}</span>
-          <span class="pill font-mono" style="border-color:var(--strike);">Present: ${st.P}</span>
-          <span class="pill font-mono" style="border-color:var(--crimson);">Absent: ${st.A}</span>
-          <span class="pill font-mono" style="border-color:var(--solid);">Half-Day: ${st.H}</span>
-          <span class="pill font-mono">Holidays: ${st.N}</span>
-        `;
-
-        // Calendar Grid (Mon-Sun alignment)
-        document.getElementById("attCalTitle").textContent = `📅 ${meta.label.toUpperCase()} CALENDAR`;
-        const firstDay = new Date(`${meta.key}-01T00:00:00`).getDay(); // 0=Sun..6=Sat
-        const pad = firstDay === 0 ? 6 : firstDay - 1;
-        let calHtml = "";
-        for (let i = 0; i < pad; i++) calHtml += `<div class="cal-day empty"></div>`;
-        for (let d = 1; d <= meta.days; d++) {
-          const rec = m.attendance[String(d)];
-          const rObj = rec?.reason ? LEAVE_REASONS.find((x) => x.id === rec.reason) : null;
-          calHtml += `<button type="button" class="cal-day" data-att-day="${d}">
-            <div style="display:flex; justify-content:space-between; width:100%;">
-              <span class="font-mono" style="font-size:11px; font-weight:900;">${d}</span>
-              ${rObj ? `<span style="font-size:12px;" title="${rObj.label}">${rObj.icon}</span>` : ""}
-            </div>
-            <div style="display:flex; justify-content:flex-end; width:100%;">
-              ${rec?.status ? `<span class="att-badge att-${rec.status}">${rec.status}</span>` : `<span style="font-size:10px; opacity:0.3;">+</span>`}
-            </div>
+        document.getElementById("widgetProtoList").innerHTML = store.protocols.map((p, idx) => {
+          const on = Boolean(m.grid[p.id]?.[activeDay]);
+          return `<button type="button" class="widget-proto-item ${on ? "done" : ""}" data-widget-pid="${p.id}">
+            <span>${p.icon} ${idx + 1}. ${p.title}</span>
+            <span style="font-size:16px;">${on ? "☑" : "☐"}</span>
           </button>`;
-        }
-        document.getElementById("attCalendarGrid").innerHTML = calHtml;
-
-        // Leave Vault & Reason Inspector
-        document.getElementById("leaveScopeMonthBtn").classList.toggle("ink-btn-primary", leaveScope === "month");
-        document.getElementById("leaveScopeYearBtn").classList.toggle("ink-btn-primary", leaveScope === "year");
-
-        const vaultStats = getAttendanceStats(leaveScope);
-        const q = (document.getElementById("leaveSearchInput").value || "").toLowerCase();
-        const rFilt = document.getElementById("leaveReasonFilter").value || "ALL";
-        const filteredLeaves = vaultStats.leaves.filter((l) =>
-          (rFilt === "ALL" || l.reason === rFilt) &&
-          (!q || (l.note || "").toLowerCase().includes(q) || (l.reason || "").toLowerCase().includes(q))
-        );
-
-        // Breakdown Bar
-        const counts = {};
-        vaultStats.leaves.forEach((l) => { const rId = l.reason || "Other"; counts[rId] = (counts[rId] || 0) + 1; });
-        const totalL = vaultStats.leaves.length;
-        document.getElementById("leaveBreakdownWrap").innerHTML = totalL
-          ? `<div class="kpi-label" style="margin-bottom:5px;">Leave Reason Breakdown (${totalL} total)</div>
-             <div style="display:flex; height:10px; border-radius:999px; overflow:hidden; border:1px solid var(--border-ink); margin-bottom:6px;">
-               ${Object.entries(counts).map(([id, cnt]) => {
-                 const ro = LEAVE_REASONS.find((x) => x.id === id) || LEAVE_REASONS[7];
-                 return `<div style="width:${(cnt / totalL) * 100}%; background:${ro.color};" title="${ro.label}: ${cnt}"></div>`;
-               }).join("")}
-             </div>
-             <div style="display:flex; flex-wrap:wrap; gap:6px; font-size:10px; font-weight:800;">
-               ${Object.entries(counts).map(([id, cnt]) => {
-                 const ro = LEAVE_REASONS.find((x) => x.id === id) || LEAVE_REASONS[7];
-                 return `<span>${ro.icon} ${ro.label}: ${cnt}</span>`;
-               }).join("")}
-             </div>`
-          : `<div class="section-sub">Zero leaves recorded in this scope! 🔥</div>`;
-
-        document.getElementById("leaveTimelineList").innerHTML = filteredLeaves.length
-          ? filteredLeaves.map((l) => {
-              const ro = LEAVE_REASONS.find((x) => x.id === l.reason) || LEAVE_REASONS[7];
-              const dt = new Date(`${l.key}-${String(l.day).padStart(2, "0")}T00:00:00`);
-              const weekday = dt.toLocaleDateString("en-US", { weekday: "short" });
-              return `<div class="ink-box" style="padding:10px 12px; display:flex; flex-direction:column; gap:5px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                  <span class="font-mono" style="font-size:11px; font-weight:900;">${weekday}, ${l.monthLabel.split(" ")[0]} ${l.day}, 2027</span>
-                  <span class="att-badge att-${l.status}">${l.status === "A" ? "ABSENT" : "HALF-DAY"}</span>
-                </div>
-                <div><span class="pill" style="border-color:${ro.color};">${ro.icon} ${ro.label}</span></div>
-                <div style="font-size:12px; font-weight:600; color:var(--ink-secondary);">${l.note ? l.note : "No note added."}</div>
-              </div>`;
-            }).join("")
-          : `<div class="section-sub" style="text-align:center; padding:16px;">No leave records match your filter.</div>`;
-      }
-
-      /* ============================================================
-         6. CORE ACTIONS & SYNC LOGIC
-         ============================================================ */
-      function toggleProtocol(pid, dIdx) {
-        const m = getMonthData();
-        const pmBefore = getProtocolMetrics();
-        const prevScore = pmBefore.scores[dIdx];
-        m.grid[pid][dIdx] = !m.grid[pid][dIdx];
-        saveStore();
-        const pmAfter = getProtocolMetrics();
-        const newScore = pmAfter.scores[dIdx];
-        renderAll();
-
-        if (m.grid[pid][dIdx]) {
-          if (newScore === pmAfter.maxP && prevScore < pmAfter.maxP) {
-            playChime(); triggerBossFX("10B% PERFECT!", true);
-            showToast(`🔥 Day ${dIdx + 1}: ${pmAfter.maxP}/${pmAfter.maxP} — 10 BILLION PERCENT!`);
-          } else if (newScore === pmAfter.strikeMin && prevScore < pmAfter.strikeMin) {
-            playCritSlash(); triggerBossFX("-30 CRIT HIT!", true);
-            showToast(`⚔️ Day ${dIdx + 1}: STRIKE ZONE! +30 Boss CRIT!`);
-          } else {
-            playSwish(); triggerBossFX("-10 DMG", false);
-          }
-        }
+        }).join("");
       }
 
       function triggerBossFX(text, shake) {
@@ -2405,16 +2269,415 @@
         setTimeout(() => pop.remove(), 880);
       }
 
+      /* ============================================================
+         6. TAB RENDERERS (PROTOCOL HQ, TREASURY, ATTENDANCE)
+         ============================================================ */
       function adjustWater(deltaMl) {
         const m = getMonthData();
-        const targetMl = (m.waterTargetL || 3.0) * 1000;
-        m.waterMl[activeDay] = Math.max(0, (m.waterMl[activeDay] || 0) + deltaMl);
-        const reached = m.waterMl[activeDay] >= targetMl;
-        if (m.grid[6]) m.grid[6][activeDay] = reached;
+        const cur = Number(m.waterMl[activeDay]) || 0;
+        const next = Math.max(0, Math.min(6000, cur + deltaMl));
+        const targetMl = (Number(m.waterTargetL) || 3.0) * 1000;
+        const wasHit = cur >= targetMl;
+        const isHit = next >= targetMl;
+        m.waterMl[activeDay] = next;
+        if (m.grid[6]) m.grid[6][activeDay] = isHit;
         saveStore();
         renderAll();
-        playSwish();
-        if (reached && deltaMl > 0) showToast("💧 Hydration target reached! Protocol #6 auto-checked!");
+        if (!wasHit && isHit) {
+          playChime();
+          showToast(`💧 Hydration Target (${(targetMl / 1000).toFixed(1)}L) Hit! Protocol #6 checked!`);
+        } else {
+          playSwish();
+        }
+      }
+
+      function toggleProtocol(pid, dayIdx) {
+        const m = getMonthData();
+        const pmBefore = getProtocolMetrics();
+        const wasStrike = pmBefore.scores[dayIdx] >= pmBefore.strikeMin;
+        if (!m.grid[pid]) return;
+        m.grid[pid][dayIdx] = !m.grid[pid][dayIdx];
+        saveStore();
+        renderAll();
+
+        const pmAfter = getProtocolMetrics();
+        const isStrike = pmAfter.scores[dayIdx] >= pmAfter.strikeMin;
+        if (m.grid[pid][dayIdx]) {
+          if (!wasStrike && isStrike) {
+            playCritSlash();
+            triggerBossFX("CRIT -40 DMG!", true);
+            showToast(`🔥 Day ${dayIdx + 1} Strike Zone Cleared! +30 CRIT DMG!`);
+          } else {
+            playSwish();
+            triggerBossFX("-10 DMG", false);
+          }
+        }
+      }
+
+      function renderProtocolTab() {
+        const meta = getMonthMeta();
+        const m = getMonthData();
+        const pm = getProtocolMetrics();
+        const days = meta.days;
+
+        // Boss Card
+        document.getElementById("bossIcon").textContent = meta.icon;
+        document.getElementById("bossName").textContent = `${meta.label.split(" ")[0].toUpperCase()} BOSS: ${meta.boss.toUpperCase()}`;
+        document.getElementById("bossHpText").textContent = `${pm.bossHp} / ${BOSS_MAX_HP} HP`;
+        document.getElementById("bossHpFill").style.width = `${Math.round((pm.bossHp / BOSS_MAX_HP) * 100)}%`;
+        document.getElementById("bossDefeatedBadge").classList.toggle("hidden", !pm.bossDefeated);
+
+        // Daily Side-Quest
+        const qIdx = m.sideQuestIdx[activeDay] || 0;
+        const qDone = Boolean(m.sideQuests[activeDay]);
+        document.getElementById("sideQuestText").textContent = SIDE_QUESTS[qIdx % SIDE_QUESTS.length];
+        const qBtn = document.getElementById("claimQuestBtn");
+        qBtn.textContent = qDone ? "☑ Claimed" : "☐ Claim";
+        qBtn.classList.toggle("ink-btn-primary", qDone);
+
+        // Hydration Flask
+        const targetL = Number(m.waterTargetL) || 3.0;
+        const curMl = Number(m.waterMl[activeDay]) || 0;
+        const pctW = Math.min(100, Math.round((curMl / (targetL * 1000)) * 100));
+        document.getElementById("waterTargetSlider").value = String(targetL);
+        document.getElementById("waterTargetLabel").textContent = `${targetL.toFixed(1)} L`;
+        document.getElementById("waterStatusPill").textContent = `${(curMl / 1000).toFixed(2)} / ${targetL.toFixed(1)}L (${pctW}%)`;
+        const fillH = Math.round((pctW / 100) * 104);
+        const topY = 130 - fillH;
+        const rectEl = document.getElementById("flaskLiquidRect");
+        const waveEl = document.getElementById("flaskWavePath");
+        if (rectEl) { rectEl.setAttribute("y", String(topY)); rectEl.setAttribute("height", String(fillH)); }
+        if (waveEl) {
+          waveEl.setAttribute("d", `M0 ${topY} Q10 ${topY - 5} 20 ${topY} T40 ${topY} T60 ${topY} T80 ${topY} T100 ${topY} T120 ${topY} T140 ${topY} V145 H0 Z`);
+        }
+
+        // Dry Fruits & Nuts Pod
+        const dayNuts = m.nuts[activeDay] || {};
+        document.getElementById("nutsGrid").innerHTML = NUT_ITEMS.map((n) => `
+          <button type="button" class="nut-chip ${dayNuts[n.id] ? "active" : ""}" data-nut="${n.id}">
+            <span style="font-size:20px;">${n.emoji}</span>
+            <span>${n.label}</span>
+          </button>
+        `).join("");
+        let nutStreak = 0;
+        for (let d = activeDay; d >= 0; d--) {
+          if (m.grid[7]?.[d]) nutStreak++; else break;
+        }
+        document.getElementById("nutsStreakPill").textContent = `🔥 ${nutStreak}d Streak`;
+
+        // Protocol Heading & View Mode Toggle
+        document.getElementById("protocolHeading").textContent = `⚔️ DAILY PROTOCOLS (${store.protocols.length} TASKS)`;
+        document.getElementById("viewGridBtn").classList.toggle("ink-btn-primary", viewMode === "grid");
+        document.getElementById("viewFocusBtn").classList.toggle("ink-btn-primary", viewMode === "focus");
+        document.getElementById("gridViewContainer").classList.toggle("hidden", viewMode !== "grid");
+        document.getElementById("focusViewContainer").classList.toggle("hidden", viewMode !== "focus");
+
+        // Grid View Table
+        document.getElementById("protocolHeadRow").innerHTML =
+          `<th class="sticky-col" style="padding:8px 12px; font-size:11px; font-weight:900;">PROTOCOL</th>` +
+          Array.from({ length: days }, (_, d) => `<th style="text-align:center; padding:6px 4px; font-size:10px; font-weight:800; ${d === activeDay ? "background:var(--bg-muted);" : ""}">${d + 1}</th>`).join("");
+
+        document.getElementById("protocolBodyRows").innerHTML = store.protocols.map((p, idx) => {
+          const cells = Array.from({ length: days }, (_, d) => {
+            const on = Boolean(m.grid[p.id]?.[d]);
+            return `<td style="text-align:center; padding:4px 2px; ${d === activeDay ? "background:var(--bg-soft);" : ""}">
+              <button type="button" class="cell-btn ${on ? "checked" : ""}" data-pid="${p.id}" data-day="${d}">${on ? "✓" : ""}</button>
+            </td>`;
+          }).join("");
+          return `<tr>
+            <td class="sticky-col" style="padding:7px 10px;">
+              <div style="font-size:12px; font-weight:800;">${p.icon} ${idx + 1}. ${p.title}</div>
+              <div style="font-size:10px; color:var(--ink-secondary);">${p.sub}</div>
+            </td>${cells}
+          </tr>`;
+        }).join("");
+
+        document.getElementById("protocolTotalRow").innerHTML =
+          `<td class="sticky-col" style="padding:7px 10px; font-size:11px; font-weight:900; background:var(--bg-muted);">DAILY SCORE</td>` +
+          pm.scores.map((s) => `<td class="font-mono" style="text-align:center; font-size:11px; font-weight:900; padding:6px 2px;">${s}</td>`).join("");
+
+        document.getElementById("protocolStampRow").innerHTML =
+          `<td class="sticky-col" style="padding:6px 10px; font-size:10px; font-weight:800; color:var(--ink-secondary);">STAMP</td>` +
+          pm.scores.map((s) => {
+            if (s === pm.maxP) return `<td style="text-align:center; padding:4px 1px;"><span class="hanko-stamp hanko-stamp-10b">10B%</span></td>`;
+            if (s >= pm.strikeMin) return `<td style="text-align:center; padding:4px 1px;"><span class="hanko-stamp">CLR</span></td>`;
+            return `<td></td>`;
+          }).join("");
+
+        // Day Focus View
+        const dayScore = pm.scores[activeDay] || 0;
+        document.getElementById("focusScoreBadge").textContent = `${dayScore} / ${pm.maxP}`;
+        document.getElementById("focusStampSlot").innerHTML =
+          dayScore === pm.maxP ? `<span class="hanko-stamp hanko-stamp-10b animate-hanko">10B% PERFECT</span>`
+          : dayScore >= pm.strikeMin ? `<span class="hanko-stamp animate-hanko">CLEARED</span>` : "";
+
+        document.getElementById("focusCardsGrid").innerHTML = store.protocols.map((p, idx) => {
+          const on = Boolean(m.grid[p.id]?.[activeDay]);
+          return `<button type="button" data-focus-pid="${p.id}" class="ink-btn" style="justify-content:space-between; padding:10px 12px; width:100%; text-align:left; ${on ? "background:var(--ink-primary); color:var(--bg-surface);" : ""}">
+            <span><strong>${p.icon} ${idx + 1}. ${p.title}</strong><br/><span style="font-size:10px; opacity:0.75;">${p.sub}</span></span>
+            <span style="font-size:16px;">${on ? "☑" : "☐"}</span>
+          </button>`;
+        }).join("");
+
+        document.getElementById("focusMoodRow").innerHTML = MOODS.map((mo) => `
+          <button type="button" class="ink-btn ink-btn-sm ${m.moods[activeDay] === mo.id ? "ink-btn-primary" : ""}" data-mood="${mo.id}" title="${mo.label}" style="padding:6px;">${mo.emoji}</button>
+        `).join("");
+
+        document.getElementById("focusScreenRow").innerHTML = SCREEN_HOURS.map((sh, i) => `
+          <button type="button" class="ink-btn ink-btn-sm ${m.screenTime[activeDay] === i ? "ink-btn-primary" : ""}" data-st="${i}">${sh}</button>
+        `).join("");
+
+        document.getElementById("focusJournalInput").value = m.notes[activeDay] || "";
+
+        // Dot-Matrix Progress SVG
+        const activeDaysCnt = pm.scores.filter((s) => s > 0).length;
+        const avgScore = activeDaysCnt ? (pm.totalChecks / activeDaysCnt).toFixed(1) : "0.0";
+        document.getElementById("avgScorePill").textContent = `Avg: ${avgScore} / ${pm.maxP}`;
+        const W = 760, H = 150, padL = 26, padB = 22, padT = 12, padR = 12;
+        const stepX = (W - padL - padR) / Math.max(1, days - 1);
+        const yOf = (val) => padT + (1 - val / pm.maxP) * (H - padT - padB);
+        const pts = pm.scores.map((s, i) => `${(padL + i * stepX).toFixed(1)},${yOf(s).toFixed(1)}`).join(" ");
+        const dots = pm.scores.map((s, i) => {
+          const cx = (padL + i * stepX).toFixed(1), cy = yOf(s).toFixed(1);
+          const col = s >= pm.strikeMin ? "var(--strike)" : s >= pm.solidMin ? "var(--solid)" : "var(--ink-secondary)";
+          return `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${col}" />
+                  <text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="8" fill="var(--ink-secondary)" font-family="monospace">${i + 1}</text>`;
+        }).join("");
+        document.getElementById("progressSvgWrap").innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">
+            <line x1="${padL}" y1="${yOf(pm.strikeMin)}" x2="${W - padR}" y2="${yOf(pm.strikeMin)}" stroke="var(--strike)" stroke-dasharray="4 4" stroke-width="1.2" opacity="0.6" />
+            <polyline fill="none" stroke="var(--ink-primary)" stroke-width="2" points="${pts}" />
+            ${dots}
+          </svg>`;
+
+        // 5-Axis RPG Radar SVG
+        const avgSync = Math.round(pm.catStats.reduce((a, c) => a + c.pct, 0) / pm.catStats.length);
+        document.getElementById("radarSyncPill").textContent = `${avgSync}% Sync`;
+        const cx = 140, cy = 135, R = 90;
+        const rPt = (i, r) => ({ x: cx + r * Math.cos(-Math.PI / 2 + (i * 2 * Math.PI) / 5), y: cy + r * Math.sin(-Math.PI / 2 + (i * 2 * Math.PI) / 5) });
+        const rings = [0.25, 0.5, 0.75, 1].map((lv) => {
+          const p = Array.from({ length: 5 }, (_, i) => { const q = rPt(i, R * lv); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(" ");
+          return `<polygon points="${p}" fill="none" stroke="var(--ink-secondary)" stroke-opacity="0.3" stroke-width="1" />`;
+        }).join("");
+        const poly = pm.catStats.map((st, i) => { const q = rPt(i, R * Math.max(0.08, st.pct / 100)); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(" ");
+        const lbls = pm.catStats.map((st, i) => {
+          const q = rPt(i, R + 22);
+          return `<text x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="var(--ink-primary)">${st.cat} (${st.pct}%)</text>`;
+        }).join("");
+        document.getElementById("radarSvgWrap").innerHTML = `
+          <svg viewBox="0 0 280 270" width="100%">
+            ${rings}
+            <polygon points="${poly}" fill="var(--emerald)" fill-opacity="0.32" stroke="var(--emerald)" stroke-width="2.5" />
+            ${lbls}
+          </svg>`;
+
+        // Crafting Roadmap
+        const crafted = pm.roadmap.filter((r) => r.unlocked).length;
+        document.getElementById("roadmapPill").textContent = `${crafted} / ${pm.roadmap.length} Crafted`;
+        document.getElementById("roadmapGrid").innerHTML = pm.roadmap.map((r) => `
+          <div class="roadmap-node ${r.unlocked ? "unlocked" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:20px;">${r.icon}</span>
+              <span class="font-mono" style="font-size:10px; font-weight:900;">${Math.min(r.cur, r.req)}/${r.req}</span>
+            </div>
+            <div style="font-size:11px; font-weight:900;">${r.title}</div>
+            <div style="font-size:10px; color:var(--ink-secondary);">${r.desc}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderTreasuryTab() {
+        const meta = getMonthMeta();
+        const m = getMonthData();
+        const cap = Number(m.budgetCap) || 5000;
+        const spent = m.expenses.reduce((a, e) => a + Number(e.amount), 0);
+        const rem = cap - spent;
+        const pct = Math.min(100, Math.round((spent / cap) * 100));
+        const daysLeft = Math.max(1, meta.days - activeDay);
+        const safeDaily = Math.max(0, Math.round(rem / daysLeft));
+        const todaySpent = m.expenses.filter((e) => e.day === activeDay + 1).reduce((a, e) => a + Number(e.amount), 0);
+
+        document.getElementById("budgetCapInput").value = String(cap);
+        const bar = document.getElementById("vaultBarFill");
+        bar.style.width = `${pct}%`;
+        bar.style.background = pct >= 95 ? "var(--crimson)" : pct >= 75 ? "var(--solid)" : "var(--strike)";
+        document.getElementById("kpiTotalSpent").textContent = `₹${spent.toLocaleString("en-IN")}`;
+        const remEl = document.getElementById("kpiRemaining");
+        remEl.textContent = `₹${rem.toLocaleString("en-IN")}`;
+        remEl.style.color = rem < 0 ? "var(--crimson)" : "var(--strike)";
+        document.getElementById("kpiSafeDaily").textContent = `₹${safeDaily.toLocaleString("en-IN")}`;
+        document.getElementById("kpiTodaySpend").textContent = `₹${todaySpent.toLocaleString("en-IN")}`;
+
+        // Payment Split
+        const modes = { UPI: 0, Cash: 0, Card: 0 };
+        m.expenses.forEach((e) => { modes[e.mode] = (modes[e.mode] || 0) + Number(e.amount); });
+        document.getElementById("paymentSplitPills").innerHTML = Object.entries(modes).map(([k, v]) =>
+          `<span class="pill font-mono">${k}: ₹${v.toLocaleString("en-IN")}</span>`
+        ).join("");
+
+        // Category Donut SVG
+        const catSums = EXPENSE_CATS.map((c) => ({
+          ...c,
+          val: m.expenses.filter((e) => e.cat === c.id).reduce((a, e) => a + Number(e.amount), 0)
+        })).filter((c) => c.val > 0);
+
+        if (!catSums.length) {
+          document.getElementById("expenseDonutWrap").innerHTML = `<div class="section-sub" style="text-align:center; padding:28px 0;">No expenses logged yet.</div>`;
+          document.getElementById("expenseLegendWrap").innerHTML = `<div class="section-sub">Log an expense to view category breakdown.</div>`;
+        } else {
+          const R = 64, C = 2 * Math.PI * R;
+          let off = 0;
+          const arcs = catSums.map((c) => {
+            const len = (c.val / spent) * C;
+            const seg = `<circle cx="90" cy="90" r="${R}" fill="none" stroke="${c.color}" stroke-width="22" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 90 90)" />`;
+            off += len;
+            return seg;
+          }).join("");
+          document.getElementById("expenseDonutWrap").innerHTML = `
+            <svg viewBox="0 0 180 180" width="180" height="180">
+              ${arcs}
+              <text x="90" y="95" text-anchor="middle" font-size="16" font-weight="900" font-family="monospace" fill="var(--ink-primary)">₹${spent}</text>
+            </svg>`;
+          document.getElementById("expenseLegendWrap").innerHTML = catSums.map((c) => `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span><span style="display:inline-block; width:10px; height:10px; border-radius:3px; background:${c.color}; margin-right:6px;"></span>${c.icon} ${c.label}</span>
+              <span class="font-mono">₹${c.val.toLocaleString("en-IN")} (${Math.round((c.val / spent) * 100)}%)</span>
+            </div>`).join("");
+        }
+
+        // Daily Spend Bar Chart SVG
+        const daily = Array(meta.days).fill(0);
+        m.expenses.forEach((e) => { if (e.day >= 1 && e.day <= meta.days) daily[e.day - 1] += Number(e.amount); });
+        const avgDailyCap = cap / meta.days;
+        const maxVal = Math.max(avgDailyCap * 1.4, ...daily, 100);
+        const bw = 520, bh = 110, barW = (bw - 24) / meta.days;
+        const capY = 92 - (avgDailyCap / maxVal) * 78;
+        const bars = daily.map((v, i) => {
+          const h = (v / maxVal) * 78;
+          return `<rect x="${(12 + i * barW).toFixed(1)}" y="${(92 - h).toFixed(1)}" width="${Math.max(4, barW - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${v > avgDailyCap ? "var(--crimson)" : "var(--cyan)"}" />`;
+        }).join("");
+        document.getElementById("expenseBarWrap").innerHTML = `
+          <svg viewBox="0 0 ${bw} ${bh}" width="100%" height="${bh}">
+            <line x1="10" y1="${capY.toFixed(1)}" x2="${bw - 10}" y2="${capY.toFixed(1)}" stroke="var(--solid)" stroke-dasharray="4 4" stroke-width="1.2" />
+            ${bars}
+          </svg>`;
+
+        // Filterable Ledger
+        const q = (document.getElementById("expSearchInput").value || "").toLowerCase();
+        const fCat = document.getElementById("expFilterCat").value;
+        const fMode = document.getElementById("expFilterMode").value;
+        const list = [...m.expenses].reverse().filter((e) => {
+          if (fCat !== "ALL" && e.cat !== fCat) return false;
+          if (fMode !== "ALL" && e.mode !== fMode) return false;
+          if (q && !(e.note || "").toLowerCase().includes(q) && !e.cat.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        document.getElementById("expenseLedgerList").innerHTML = list.length ? list.map((e) => {
+          const catObj = EXPENSE_CATS.find((c) => c.id === e.cat) || EXPENSE_CATS[EXPENSE_CATS.length - 1];
+          return `<div class="ledger-row">
+            <div>
+              <div style="font-size:12px; font-weight:800;">${catObj.icon} ${e.note || catObj.label}</div>
+              <div style="font-size:10px; color:var(--ink-secondary);">${meta.label.split(" ")[0]} ${e.day} · ${e.cat} · ${e.mode}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="font-mono" style="font-weight:900; color:var(--crimson);">-₹${Number(e.amount).toLocaleString("en-IN")}</span>
+              <button type="button" class="ink-btn ink-btn-sm" data-del-exp="${e.id}">✕</button>
+            </div>
+          </div>`;
+        }).join("") : `<div class="section-sub" style="text-align:center; padding:24px;">No expenses match your filter.</div>`;
+      }
+
+      function renderAttendanceTab() {
+        const meta = getMonthMeta();
+        const m = getMonthData();
+        const st = getAttendanceStats("month");
+
+        // 85% Shield Gauge SVG
+        const R = 42, C = 2 * Math.PI * R;
+        const dash = (st.pct / 100) * C;
+        const col = st.working === 0 ? "var(--slate)" : st.pct >= 85 ? "var(--strike)" : "var(--crimson)";
+        document.getElementById("attGaugeWrap").innerHTML = `
+          <svg viewBox="0 0 110 110" width="110" height="110">
+            <circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--bg-muted)" stroke-width="11" />
+            <circle cx="55" cy="55" r="${R}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round"
+              stroke-dasharray="${dash.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 55 55)" />
+            <text x="55" y="61" text-anchor="middle" font-size="20" font-weight="900" font-family="monospace" fill="var(--ink-primary)">${st.pct}%</text>
+          </svg>`;
+
+        const badge = document.getElementById("attZoneBadge");
+        const calc = document.getElementById("attSmartCalc");
+        if (st.working === 0) {
+          badge.textContent = "NO DATA YET";
+          badge.style.background = "var(--bg-muted)"; badge.style.color = "var(--ink-primary)";
+          calc.textContent = "Mark your daily attendance below to activate the 85% Shield.";
+        } else if (st.pct >= 85) {
+          badge.textContent = "SHIELD INTACT (≥85%)";
+          badge.style.background = "var(--strike)"; badge.style.color = "#fff";
+          const safeBunks = Math.floor(st.effectivePresent / 0.85 - st.working);
+          calc.textContent = safeBunks > 0
+            ? `Safe buffer: you can take up to ${safeBunks} more leave(s) and stay ≥85%.`
+            : "Right on the 85% line — attend your next class to build a buffer!";
+        } else {
+          badge.textContent = "SHIELD BREACHED (<85%)";
+          badge.style.background = "var(--crimson)"; badge.style.color = "#fff";
+          const need = Math.ceil((0.85 * st.working - st.effectivePresent) / 0.15);
+          calc.textContent = `Recovery alert: attend the next ${Math.max(1, need)} consecutive working day(s) to restore 85%.`;
+        }
+
+        document.getElementById("attSummaryPills").innerHTML = `
+          <span class="pill font-mono">WORKING: ${st.working}</span>
+          <span class="pill font-mono" style="border-color:var(--strike); color:var(--strike);">PRESENT: ${st.P}</span>
+          <span class="pill font-mono" style="border-color:var(--crimson); color:var(--crimson);">ABSENT: ${st.A}</span>
+          <span class="pill font-mono" style="border-color:var(--solid); color:var(--solid);">HALF-DAY: ${st.H}</span>
+          <span class="pill font-mono" style="border-color:var(--slate); color:var(--slate);">HOLIDAYS: ${st.N}</span>
+        `;
+
+        // Calendar Grid
+        document.getElementById("attCalTitle").textContent = `📅 ${meta.label.toUpperCase()} CALENDAR`;
+        const [yr, mo] = meta.key.split("-").map(Number);
+        const firstDow = (new Date(yr, mo - 1, 1).getDay() + 6) % 7; // Mon=0 .. Sun=6
+        let calHtml = Array(firstDow).fill(`<div class="cal-day empty"></div>`).join("");
+        for (let d = 1; d <= meta.days; d++) {
+          const rec = m.attendance[String(d)];
+          const badgeHtml = rec?.status ? `<span class="att-badge att-${rec.status}">${rec.status}</span>` : `<span style="font-size:10px; opacity:0.35;">+</span>`;
+          const noteHtml = rec?.reason ? `<span style="font-size:9px; font-weight:800; color:var(--ink-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${rec.reason}</span>` : "";
+          calHtml += `<div class="cal-day" data-att-day="${d}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="font-mono" style="font-size:11px; font-weight:900;">${d}</span>
+              ${badgeHtml}
+            </div>
+            ${noteHtml}
+          </div>`;
+        }
+        document.getElementById("attCalendarGrid").innerHTML = calHtml;
+
+        // Leave Vault ("When & Why")
+        document.getElementById("leaveScopeMonthBtn").classList.toggle("ink-btn-primary", leaveScope === "month");
+        document.getElementById("leaveScopeYearBtn").classList.toggle("ink-btn-primary", leaveScope === "year");
+        const vaultStats = getAttendanceStats(leaveScope);
+        const q = (document.getElementById("leaveSearchInput").value || "").toLowerCase();
+        const rFilter = document.getElementById("leaveReasonFilter").value;
+        const filtered = vaultStats.leaves.filter((l) => {
+          if (rFilter !== "ALL" && l.reason !== rFilter) return false;
+          if (q && !(l.note || "").toLowerCase().includes(q) && !(l.reason || "").toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const counts = {};
+        vaultStats.leaves.forEach((l) => { counts[l.reason] = (counts[l.reason] || 0) + 1; });
+        document.getElementById("leaveBreakdownWrap").innerHTML = vaultStats.leaves.length
+          ? `<div style="display:flex; flex-wrap:wrap; gap:6px;">${Object.entries(counts).map(([k, v]) => `<span class="pill font-mono">${k}: ${v}</span>`).join("")}</div>`
+          : `<div class="section-sub">Zero leaves recorded in this scope! 🔥</div>`;
+
+        document.getElementById("leaveTimelineList").innerHTML = filtered.length ? filtered.map((l) => `
+          <div class="ink-box" style="padding:8px 10px; display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
+            <div>
+              <div style="font-size:12px; font-weight:900;">${l.monthLabel.split(" ")[0]} ${l.day}, 2027 · ${l.reason}</div>
+              <div style="font-size:11px; color:var(--ink-secondary);">${l.note || "No extra note added."}</div>
+            </div>
+            <span class="att-badge att-${l.status}">${l.status === "A" ? "ABSENT" : "HALF"}</span>
+          </div>
+        `).join("") : `<div class="section-sub" style="text-align:center; padding:18px;">No leave records match your filter.</div>`;
       }
 
       function openAttModal(dayNum, presetStatus = null) {
@@ -2557,6 +2820,120 @@
           applyStartupAudioRecord(rec);
           attemptStartupAutoPlay();
         });
+        bootstrapCloudSync();
+
+        // Cloud Sync Modal Listeners
+        document.getElementById("syncCloudBtn").addEventListener("click", () => {
+          document.getElementById("syncCodeInput").value = syncCode;
+          updateSyncUI();
+          document.getElementById("syncModal").classList.remove("hidden");
+        });
+
+        // Phone Widget Mode Listeners
+        document.getElementById("widgetModeBtn").addEventListener("click", () => {
+          isWidgetMode = true;
+          renderAll();
+          playSwish();
+        });
+        document.getElementById("exitWidgetBtn").addEventListener("click", () => {
+          isWidgetMode = false;
+          renderAll();
+          playSwish();
+        });
+        document.getElementById("widgetDayPrev").addEventListener("click", () => {
+          const d = getMonthMeta().days;
+          activeDay = (activeDay - 1 + d) % d;
+          renderAll();
+        });
+        document.getElementById("widgetDayNext").addEventListener("click", () => {
+          const d = getMonthMeta().days;
+          activeDay = (activeDay + 1) % d;
+          renderAll();
+        });
+        document.getElementById("widgetWaterBtn").addEventListener("click", () => adjustWater(250));
+        document.getElementById("widgetNutsBtn").addEventListener("click", () => {
+          const m = getMonthData();
+          const allOn = NUT_ITEMS.every((n) => m.nuts[activeDay][n.id]);
+          NUT_ITEMS.forEach((n) => { m.nuts[activeDay][n.id] = !allOn; });
+          if (m.grid[7]) m.grid[7][activeDay] = !allOn;
+          saveStore(); renderAll(); playSwish();
+        });
+        document.getElementById("widgetPresentBtn").addEventListener("click", () => {
+          const dNum = String(activeDay + 1);
+          const m = getMonthData();
+          const isP = m.attendance[dNum]?.status === "P";
+          if (isP) delete m.attendance[dNum];
+          else m.attendance[dNum] = { status: "P", reason: "", note: "" };
+          saveStore(); renderAll(); playSwish();
+          showToast(isP ? `🎓 Cleared Day ${dNum} attendance.` : `🎓 Day ${dNum} marked Present!`);
+        });
+        document.getElementById("widgetProtoList").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-widget-pid]");
+          if (!b) return;
+          toggleProtocol(Number(b.dataset.widgetPid), activeDay);
+        });
+        document.getElementById("genSyncCodeBtn").addEventListener("click", () => {
+          const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+          document.getElementById("syncCodeInput").value = `SHINOBI-${rand}`;
+          playSwish();
+        });
+        document.getElementById("saveSyncCodeBtn").addEventListener("click", async () => {
+          const clean = sanitizeSyncCode(document.getElementById("syncCodeInput").value);
+          if (clean.length < 4) {
+            showToast("⚠️ Enter a Sync Code (at least 4 characters).");
+            return;
+          }
+          syncCode = clean;
+          document.getElementById("syncCodeInput").value = clean;
+          await saveMeta("syncCode", syncCode);
+          if (currentUser && db) {
+            subscribeCloudDoc();
+            playChime();
+            showToast(`🔗 Linked to Sync Code "${syncCode}"!`);
+          } else {
+            showToast(`💾 Sync Code "${syncCode}" saved! Connect Cloud to go live.`);
+          }
+        });
+        document.getElementById("copySyncCodeBtn").addEventListener("click", () => {
+          const val = sanitizeSyncCode(document.getElementById("syncCodeInput").value || syncCode);
+          if (!val) { showToast("⚠️ Generate or type a Sync Code first."); return; }
+          const ta = document.createElement("textarea");
+          ta.value = val;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); showToast(`📋 Copied Sync Code: ${val}`); } catch (_) {}
+          ta.remove();
+        });
+        document.getElementById("disconnectSyncBtn").addEventListener("click", async () => {
+          syncCode = "";
+          document.getElementById("syncCodeInput").value = "";
+          await saveMeta("syncCode", null);
+          if (currentUser && db) subscribeCloudDoc();
+          showToast("🔌 Switched back to Private Device Cloud.");
+        });
+        document.getElementById("saveExtCloudBtn").addEventListener("click", async () => {
+          try {
+            const parsed = JSON.parse(document.getElementById("extCloudConfigInput").value.trim());
+            if (!parsed.apiKey || !parsed.projectId) throw new Error("Missing apiKey or projectId");
+            await saveMeta("extCloudConfig", parsed);
+            await initCloudSync(parsed);
+            playChime();
+            showToast("🌐 Cloud Config saved & connected!");
+          } catch (_) {
+            showToast("⚠️ Invalid JSON config. Paste the full web config object.");
+          }
+        });
+        document.getElementById("clearExtCloudBtn").addEventListener("click", async () => {
+          await saveMeta("extCloudConfig", null);
+          document.getElementById("extCloudConfigInput").value = "";
+          if (unsubCloud) { unsubCloud(); unsubCloud = null; }
+          currentUser = null; db = null;
+          syncState = "needs-config";
+          updateSyncUI();
+          showToast("🗑️ External Cloud Config cleared.");
+        });
 
         // Month Change
         mSel.addEventListener("change", (e) => {
@@ -2564,7 +2941,6 @@
           activeDay = 0;
           saveStore();
           renderAll();
-          playSwish();
         });
 
         // 3-Tab Navigation
@@ -2715,7 +3091,7 @@
             try {
               const parsed = JSON.parse(ev.target.result);
               if (!parsed || !parsed.months) throw new Error();
-              store = parsed; saveStore(); mSel.value = store.currentMonth; renderAll();
+              store = normalizeStore(parsed); saveStore(); mSel.value = store.currentMonth; renderAll();
               showToast("📥 Backup JSON imported!");
             } catch (_) { showToast("⚠️ Invalid JSON file."); }
             e.target.value = "";
