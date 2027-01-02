@@ -598,7 +598,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       background: var(--glass-bg-strong);
       backdrop-filter: blur(var(--blur-amt)) saturate(150%);
@@ -607,7 +607,7 @@
     }
     @media (min-width: 1024px) { .topbar { padding: 12px 24px; } }
 
-    .header-left-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .header-left-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1 1 auto; min-width: 0; }
     .ninja-emblem {
       width: 44px; height: 44px;
       border-radius: 12px;
@@ -647,7 +647,7 @@
     body[data-theme="neon"] .mantra-title { text-shadow: 0 0 12px rgba(0, 240, 255, 0.55); }
     .mantra-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; flex-shrink: 0; }
 
     /* Enigmatic "◈ THE VOW" Trigger Button */
     @keyframes vowPulse {
@@ -857,6 +857,45 @@
 
     .hanko-stamp { display: inline-block; border: 1px solid var(--accent); color: var(--accent); font-weight: 800; font-size: 8px; padding: 2px 4px; border-radius: 4px; transform: rotate(-7deg); }
     .hanko-stamp-10b { background: var(--accent); color: #fff; }
+
+    /* 5-View Protocol Extensions: Week, Category, Heatmap & Streaks */
+    .week-table { width: 100%; border-collapse: collapse; }
+    .week-table th, .week-table td { border-bottom: 1px solid var(--glass-border); padding: 8px 6px; text-align: center; }
+    .week-table th:first-child, .week-table td:first-child { text-align: left; padding-left: 10px; min-width: 170px; }
+    .week-cell-btn {
+      width: 30px; height: 30px; border-radius: 9px;
+      border: 1.5px solid var(--glass-border-strong); background: var(--glass-muted); color: transparent;
+      font-size: 13px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .week-cell-btn:hover { transform: scale(1.1); border-color: var(--accent); }
+    .week-cell-btn.checked { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    .cat-group-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 768px) { .cat-group-grid { grid-template-columns: repeat(2, 1fr); } }
+    .cat-group-card { padding: 14px; border-radius: var(--radius-md); background: var(--glass-muted); border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 10px; }
+
+    .heatmap-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 900px) { .heatmap-layout { grid-template-columns: 1fr 1.25fr; } }
+    .heatmap-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .heat-tile {
+      aspect-ratio: 1 / 1; min-height: 40px; border-radius: 9px;
+      border: 1px solid var(--glass-border); background: var(--glass-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      cursor: pointer; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .heat-tile:hover { transform: scale(1.07); border-color: var(--accent); }
+    .heat-tile.active-day { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .heat-lvl-1 { background: color-mix(in srgb, var(--emerald) 20%, var(--glass-muted)); }
+    .heat-lvl-2 { background: color-mix(in srgb, var(--emerald) 42%, var(--glass-muted)); }
+    .heat-lvl-3 { background: color-mix(in srgb, var(--emerald) 68%, var(--glass-muted)); color: #ffffff; }
+    .heat-lvl-4 { background: var(--emerald); color: #052010; border-color: var(--emerald); }
+    .streak-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: var(--radius-sm);
+      background: var(--glass-muted); border: 1px solid var(--glass-border);
+    }
 
     .roadmap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 640px) { .roadmap-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -1088,6 +1127,7 @@
               <span class="pill pill-accent" style="padding:2px 7px; font-size:9px;">2027 COMMAND CENTER</span>
               <select id="monthSelect" class="g-select" style="width:auto; padding:2px 8px; font-size:11px;" aria-label="Select Month"></select>
               <select id="globalDaySelect" class="g-select font-mono" style="width:auto; padding:2px 7px; font-size:11px;" aria-label="Select Day"></select>
+              <button id="snapTodayBtn" type="button" class="g-btn g-btn-sm g-btn-primary hidden" style="padding:2px 8px; font-size:10px;" title="Snap back to today's live date">📍 Today</button>
               <span id="countdownPill" class="pill font-mono" style="padding:2px 7px; font-size:9.5px;">T-0 DAYS TO 2027</span>
             </div>
           </div>
@@ -1135,50 +1175,42 @@
             </div>
           </section>
 
-          <!-- 3-Column Bento Row: Today's Habits + 2027 Life Balance + Hydration -->
-          <section class="bento-3">
-            <div class="glass-card card-pad" style="display:flex; flex-direction:column;">
-              <div class="card-head">
-                <h2 class="card-title-serif">Today's habits</h2>
-                <button id="jumpMatrixBtn" type="button" class="g-btn g-btn-sm">Matrix ↘</button>
-              </div>
-              <div id="todayHabitsList" class="habits-scroll"></div>
           <!-- 2-Column Bento Row: 2027 Life Balance + Hydration -->
           <section class="bento-2">
             <div class="glass-card card-pad" style="display:flex; flex-direction:column; justify-content:space-between;">
-              <div class="card-head" style="margin-bottom:4px;">
+              <div class="card-head" style="margin-bottom:6px;">
                 <h2 class="card-title-serif">2027 life balance</h2>
-                <span id="balanceSyncPill" class="pill font-mono">0%</span>
+                <span id="balanceSyncPill" class="pill pill-accent font-mono">0%</span>
               </div>
-              <div id="lifeBalanceDonut" style="display:flex; justify-content:center; margin:2px 0;"></div>
+              <div id="lifeBalanceDonut" style="display:flex; justify-content:center; margin:4px 0;"></div>
               <div id="lifeBalanceRows" class="balance-list"></div>
             </div>
 
             <div class="hydration-glass-card">
               <div class="hydro-wave-bg">
-                <svg class="hydro-wave-svg" viewBox="0 0 800 120" preserveAspectRatio="none">
-                  <path d="M0,45 C120,90 280,5 400,45 C520,85 680,10 800,45 L800,120 L0,120 Z" fill="#ffffff" />
+                <svg class="hydro-wave-svg" viewBox="0 0 1200 160" preserveAspectRatio="none">
+                  <path d="M0,70 C150,120 300,20 450,70 C600,120 750,20 900,70 C1050,120 1150,40 1200,70 L1200,160 L0,160 Z" fill="#ffffff" />
                 </svg>
               </div>
-              <div style="display:flex; justify-content:space-between; align-items:center; position:relative; z-index:2;">
-                <span style="font-size:11px; font-weight:800; letter-spacing:0.1em;">HYDRATION</span>
-                <span id="hydroGoalLabel" style="font-size:12px; font-weight:700;">Goal 3.0 L</span>
+              <div style="display:flex; justify-content:space-between; align-items:center; z-index:1;">
+                <span style="font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; opacity:0.92;">HYDRATION</span>
+                <span id="hydroGoalLabel" class="font-mono" style="font-size:12px; font-weight:700; opacity:0.95;">Goal 3.0 L</span>
               </div>
-              <div style="position:relative; z-index:2;">
+              <div style="z-index:1;">
                 <div id="hydroBigVal" class="hydro-big-val">0.00 L</div>
-                <div id="hydroPctSub" style="font-size:13px; opacity:0.94; margin-top:3px;">0% of today</div>
-              </div>
-              <div style="display:flex; flex-direction:column; gap:10px; position:relative; z-index:2;">
-                <div style="height:7px; border-radius:999px; background:rgba(255,255,255,0.28); overflow:hidden;">
+                <div id="hydroPctSub" style="font-size:12.5px; opacity:0.92; margin-top:3px;">0% of today</div>
+                <div style="height:7px; border-radius:999px; background:rgba(255,255,255,0.28); overflow:hidden; margin-top:10px;">
                   <div id="hydroBarFill" style="height:100%; width:0%; background:#ffffff; border-radius:999px; transition:width 0.3s ease;"></div>
                 </div>
-                <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                  <button type="button" class="hydro-btn" data-water-delta="-250">- 250 ml</button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:10px; z-index:1;">
+                <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                  <button type="button" class="hydro-btn" data-water-delta="-250">− 250 ml</button>
                   <button type="button" class="hydro-btn" data-water-delta="250">+ 250 ml</button>
                   <button type="button" class="hydro-btn" data-water-delta="500">+ 500 ml</button>
-                  <button id="waterResetBtn" type="button" class="hydro-btn" style="margin-left:auto;">Reset</button>
+                  <button id="waterResetBtn" type="button" class="hydro-btn" title="Reset hydration">↺</button>
                 </div>
-                <div style="display:flex; align-items:center; gap:8px; font-size:11px;">
+                <div style="display:flex; align-items:center; gap:8px; font-size:11px; opacity:0.92;">
                   <span>Target</span>
                   <input id="waterTargetSlider" type="range" min="1" max="3" step="0.25" value="3" style="flex:1; accent-color:#ffffff; cursor:pointer;" />
                 </div>
@@ -1227,52 +1259,63 @@
 
           <!-- Shadow Boss + Side-Quest + Dry Fruits Pod -->
           <section class="grid-3">
-            <div id="bossCard" class="glass-card card-pad" style="overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div id="bossCard" class="glass-card card-pad" style="position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                <div>
-                  <div style="font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent);">Monthly Shadow Boss</div>
-                  <div id="bossName" class="card-title-serif" style="font-size:16px; margin-top:2px;">Frost Ronin of Procrastination</div>
+                <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                  <span id="bossIcon" style="font-size:22px; flex-shrink:0;">❄️</span>
+                  <div style="min-width:0;">
+                    <div style="font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-secondary);">Monthly Shadow Boss</div>
+                    <div id="bossName" class="font-serif" style="font-size:16px; line-height:1.2; margin-top:2px;">Frost Ronin of Procrastination</div>
+                  </div>
                 </div>
-                <span id="bossIcon" style="font-size:22px;">❄️</span>
+                <span id="bossDefeatedBadge" class="pill pill-emerald hidden">DEFEATED</span>
               </div>
               <div>
-                <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px;" class="font-mono">
-                  <span id="bossHpText">3000 / 3000 HP</span>
-                  <span id="bossDefeatedBadge" class="pill pill-emerald hidden" style="padding:1px 7px;">DEFEATED</span>
+                <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px;">
+                  <span style="color:var(--text-secondary); font-weight:600;">Boss Health</span>
+                  <span id="bossHpText" class="font-mono" style="font-weight:700; color:var(--crimson);">3000 / 3000 HP</span>
                 </div>
-                <div class="bar-track" style="height:10px;"><div id="bossHpFill" class="bar-fill" style="width:100%; background:linear-gradient(90deg, var(--crimson), var(--accent));"></div></div>
+                <div class="bar-track" style="height:10px;">
+                  <div id="bossHpFill" class="bar-fill" style="width:100%; background:linear-gradient(90deg, var(--crimson), var(--accent));"></div>
+                </div>
               </div>
-              <div style="font-size:11px; color:var(--text-secondary);">Check: -10 DMG · Strike Day: CRIT -30 · Mission: -15</div>
+              <div style="font-size:11px; color:var(--text-secondary);">Check: <strong>-10</strong> · Strike Day: <strong>-30 CRIT</strong> · Mission: <strong>-15</strong></div>
             </div>
 
-            <div class="glass-card card-pad" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h3 class="card-title-serif" style="font-size:17px;">Daily side-quest</h3>
+            <div class="glass-card card-pad" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+              <div class="card-head" style="margin-bottom:0;">
+                <h2 class="card-title-serif" style="font-size:18px;">Daily side-quest</h2>
                 <button id="rerollQuestBtn" type="button" class="g-btn g-btn-sm">🎲 Reroll</button>
               </div>
-              <div id="sideQuestText" style="font-size:13px; font-weight:500;">Do 20 pushups right now (+25 XP)</div>
-              <button id="claimQuestBtn" type="button" class="g-btn g-btn-sm" style="align-self:flex-start;">☐ Claim (+25 XP)</button>
+              <div id="sideQuestText" style="font-size:13.5px; font-weight:600; line-height:1.45;">Do 20 pushups right now (+25 XP)</div>
+              <div>
+                <button id="claimQuestBtn" type="button" class="g-btn g-btn-sm" style="width:100%; padding:8px 12px;">☐ Claim (+25 XP)</button>
+              </div>
             </div>
 
-            <div class="glass-card card-pad" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                <h3 class="card-title-serif" style="font-size:17px;">Dry fruits &amp; nuts</h3>
-                <div style="display:flex; gap:5px; align-items:center;">
-                  <span id="nutsStreakPill" class="pill pill-amber font-mono" style="padding:2px 7px;">🔥 0d</span>
-                  <button id="nutsAllBtn" type="button" class="g-btn g-btn-sm">All</button>
+            <div class="glass-card card-pad" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+              <div class="card-head" style="margin-bottom:0;">
+                <h2 class="card-title-serif" style="font-size:18px;">Dry fruits pod</h2>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <span id="nutsStreakPill" class="pill pill-amber font-mono">🔥 0d</span>
+                  <button id="nutsAllBtn" type="button" class="g-btn g-btn-sm">⚡ All</button>
                 </div>
               </div>
               <div id="nutsGrid" class="nut-grid"></div>
+              <div style="font-size:11px; color:var(--text-secondary);">Tap items eaten today — auto-syncs Protocol #7.</div>
             </div>
           </section>
 
-          <!-- Full 15-Protocol Matrix & Day Focus -->
+          <!-- Full 15-Protocol 5-View Suite -->
           <section id="protocolMatrixSection" class="glass-card card-pad" style="display:flex; flex-direction:column; gap:14px;">
             <div class="card-head" style="margin-bottom:0;">
-              <h2 id="protocolHeading" class="card-title-serif">Daily protocols matrix (15)</h2>
+              <h2 id="protocolHeading" class="card-title-serif">Daily protocols (15)</h2>
               <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                <button id="viewGridBtn" type="button" class="g-btn g-btn-sm g-btn-primary">📊 Grid View</button>
-                <button id="viewFocusBtn" type="button" class="g-btn g-btn-sm">🎯 Day Focus</button>
+                <button type="button" class="g-btn g-btn-sm g-btn-primary" data-pview="grid">📊 Grid View</button>
+                <button type="button" class="g-btn g-btn-sm" data-pview="week">📅 Week View</button>
+                <button type="button" class="g-btn g-btn-sm" data-pview="focus">🎯 Day Focus</button>
+                <button type="button" class="g-btn g-btn-sm" data-pview="category">🗂️ Category View</button>
+                <button type="button" class="g-btn g-btn-sm" data-pview="heatmap">🔥 Heatmap &amp; Streaks</button>
                 <button id="openEditProtocolsBtn" type="button" class="g-btn g-btn-sm">✏️ Edit</button>
               </div>
             </div>
@@ -1282,6 +1325,17 @@
                 <tbody id="protocolBodyRows"></tbody>
                 <tfoot><tr id="protocolTotalRow"></tr><tr id="protocolStampRow"></tr></tfoot>
               </table>
+            </div>
+            <div id="weekViewContainer" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button id="weekPrevBtn" type="button" class="g-btn g-btn-sm">◀ Prev Week</button>
+                  <span id="weekRangePill" class="pill font-mono">Week 1</span>
+                  <button id="weekNextBtn" type="button" class="g-btn g-btn-sm">Next Week ▶</button>
+                </div>
+                <span class="pill" style="font-size:10px;">Tap any date header to switch Active Day</span>
+              </div>
+              <div class="scroll-x"><table id="weekTable" class="week-table"></table></div>
             </div>
             <div id="focusViewContainer" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
               <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
@@ -1304,6 +1358,31 @@
                 <div class="glass-sub" style="padding:14px; display:flex; flex-direction:column; gap:6px;">
                   <label for="focusJournalInput" style="font-size:11px; font-weight:700; color:var(--text-secondary); text-transform:uppercase;">Daily Field Journal</label>
                   <textarea id="focusJournalInput" rows="3" class="g-textarea" placeholder="Key wins, study notes, or lessons from today..."></textarea>
+                </div>
+              </div>
+            </div>
+            <div id="categoryViewContainer" class="hidden">
+              <div id="categoryGroupsGrid" class="cat-group-grid"></div>
+            </div>
+            <div id="heatmapViewContainer" class="hidden">
+              <div class="heatmap-layout">
+                <div class="glass-sub" style="padding:14px; display:flex; flex-direction:column; gap:10px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:12px;">🔥 Monthly Intensity Heatmap</strong>
+                    <span class="pill font-mono" style="font-size:9.5px;">Click day to focus</span>
+                  </div>
+                  <div class="cal-grid" style="margin-bottom:-4px;">
+                    <div class="cal-head">M</div><div class="cal-head">T</div><div class="cal-head">W</div>
+                    <div class="cal-head">T</div><div class="cal-head">F</div><div class="cal-head">S</div><div class="cal-head">S</div>
+                  </div>
+                  <div id="protocolHeatmapGrid" class="heatmap-grid"></div>
+                </div>
+                <div class="glass-sub" style="padding:14px; display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:12px;">🏆 Protocol Streaks &amp; Completion</strong>
+                    <span id="heatmapActiveDayPill" class="pill pill-accent font-mono">Day 1</span>
+                  </div>
+                  <div id="protocolStreakList" style="display:flex; flex-direction:column; gap:6px; max-height:360px; overflow-y:auto; padding-right:2px;"></div>
                 </div>
               </div>
             </div>
@@ -1470,7 +1549,7 @@
       <div class="vow-shockwave"></div>
       <div class="vow-seal-ring">
         <span style="font-size:22px; color:var(--accent);">◈</span>
-        <span class="font-mono" style="font-size:9px; letter-spacing:0.16em; color:#f4f0e8; margin-top:4px;">0411 · VOW</span>
+        <span class="font-mono" style="font-size:9px; letter-spacing:0.16em; color:#f4f0e8; margin-top:4px;">THE VOW</span>
       </div>
     </div>
     <div class="vow-eyebrow">UNSEALED OATH · REMEMBER WHY YOU STARTED</div>
@@ -1550,7 +1629,7 @@
         <button id="closeSettingsBtn" type="button" class="g-btn g-btn-sm">✕</button>
       </div>
       <button id="drTimerBtn" type="button" class="drawer-item"><span>🧪 Senku's Lab Focus Timer</span><span>›</span></button>
-      <button id="drAudioBtn" type="button" class="drawer-item"><span>🎵 Audio Hub (Startup &amp; E=mc²)</span><span>›</span></button>
+      <button id="drAudioBtn" type="button" class="drawer-item"><span>🎵 Audio Hub (Startup, E=mc² &amp; Vow)</span><span>›</span></button>
       <button id="drEditProtosBtn" type="button" class="drawer-item"><span>✏️ Edit Daily Protocols</span><span>›</span></button>
       <button id="drCopyGeminiBtn" type="button" class="drawer-item"><span>📋 Copy Summary for Gemini</span><span>📋</span></button>
       <button id="drPlayerCardBtn" type="button" class="drawer-item"><span>🎴 Export Player Card PNG</span><span>↓</span></button>
@@ -1660,7 +1739,16 @@
         <input id="customAudioFileInput" type="file" accept="audio/*" class="g-input" />
         <div style="display:flex; gap:6px; flex-wrap:wrap;"><button id="testAudioBtn" type="button" class="g-btn g-btn-sm g-btn-primary">▶ Test</button><button id="previewSynthBtn" type="button" class="g-btn g-btn-sm">🔔 Synth</button><button id="clearAudioBtn" type="button" class="g-btn g-btn-sm g-btn-danger">Remove</button></div>
       </div>
-      <button id="syncAudioBothBtn" type="button" class="g-btn">🔗 Use Same File for Both Slots</button>
+      <div class="glass-sub" style="padding:12px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="font-size:12px;">◈ Slot 3: THE VOW Soundtrack</strong>
+          <label style="font-size:11px; display:flex; align-items:center; gap:5px; cursor:pointer;"><input id="vowAudioLoopToggle" type="checkbox" checked /> 🔁 Loop while open</label>
+        </div>
+        <div id="savedVowAudioName" style="font-size:11px; color:var(--text-secondary);">None attached yet</div>
+        <input id="vowAudioFileInput" type="file" accept="audio/*" class="g-input" />
+        <div style="display:flex; gap:6px; flex-wrap:wrap;"><button id="testVowAudioBtn" type="button" class="g-btn g-btn-sm g-btn-primary">▶ Test Vow Music</button><button id="clearVowAudioBtn" type="button" class="g-btn g-btn-sm g-btn-danger">Remove</button></div>
+      </div>
+      <button id="syncAudioBothBtn" type="button" class="g-btn">🔗 Use Same File for Startup &amp; E=mc²</button>
     </div>
   </div>
 
@@ -1914,8 +2002,10 @@
         return {
           updatedAt: 0,
           currentMonth: "2027-01",
+          protocolViewMode: "grid",
           sfx: true,
           startupAutoPlay: true,
+          vowAudioLoop: true,
           design: defaultDesign(),
           protocols: DEFAULT_PROTOCOLS.map((p) => ({ ...p })),
           missions: withSeeds ? SEEDED_MISSIONS.map((m) => ({ ...m })) : [],
@@ -1965,9 +2055,11 @@
 
       let store = loadLocalStore();
       let activeTab = "protocol";
-      let viewMode = "grid";
+      let viewMode = store.protocolViewMode || "grid";
       let isWidgetMode = new URLSearchParams(window.location.search).get("widget") === "1";
       let activeDay = 0;
+      let followingToday = true;
+      let lastKnownRealISO = "";
       let missionFilter = "all";
       let themeGroupFilter = "all";
       let leaveScope = "month";
@@ -1980,6 +2072,7 @@
       let timerTotal = 25 * 60, timerLeft = 25 * 60, timerInt = null, timerRunning = false;
       let customAudioUrl = null, customAudioEl = null, customAudioName = "", customAudioBlob = null;
       let startupAudioUrl = null, startupAudioEl = null, startupAudioName = "", startupAudioBlob = null;
+      let vowAudioUrl = null, vowAudioEl = null, vowAudioName = "", vowAudioBlob = null, vowFadeTimer = null;
 
       let fbMods = null, fbApp = null, fbAuth = null, fbDb = null, currentUser = null, unsubCloud = null;
       let syncCode = "";
@@ -1989,6 +2082,34 @@
 
       function escapeHtml(s) {
         return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+      function getRealTodayTarget() {
+        const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+        if (y < 2027) return { monthKey: "2027-01", dayIdx: 0, iso: "2027-01-01" };
+        if (y > 2027) return { monthKey: "2027-12", dayIdx: 30, iso: "2027-12-31" };
+        const mk = `2027-${String(m).padStart(2, "0")}`;
+        return { monthKey: mk, dayIdx: d - 1, iso: `${mk}-${String(d).padStart(2, "0")}` };
+      }
+      function syncFollowingFlag() {
+        const rt = getRealTodayTarget();
+        followingToday = (store.currentMonth === rt.monthKey && activeDay === rt.dayIdx);
+      }
+      function checkMidnightRollover() {
+        const rt = getRealTodayTarget();
+        if (rt.iso !== lastKnownRealISO) {
+          lastKnownRealISO = rt.iso;
+          if (followingToday) {
+            store.currentMonth = rt.monthKey;
+            activeDay = rt.dayIdx;
+            const mDateInp = document.getElementById("missionDateInput");
+            if (mDateInp) mDateInp.value = getActiveDateISO();
+            saveStore();
+            renderAll();
+            showToast(`🌅 New Day Activated: Day ${activeDay + 1}!`);
+          } else {
+            renderAll();
+          }
+        }
       }
       function getActiveDateISO() { return `${store.currentMonth}-${String(activeDay + 1).padStart(2, "0")}`; }
       function addDaysISO(baseISO, deltaDays) {
@@ -2111,24 +2232,52 @@
         const el = document.getElementById("savedStartupAudioName");
         if (el) el.textContent = startupAudioName ? `🚀 ${startupAudioName}` : "None attached yet";
       }
-
-      function sanitizeSyncCode(raw) { return String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 32); }
+      function applyVowAudioRecord(rec) {
+        if (vowFadeTimer) { clearInterval(vowFadeTimer); vowFadeTimer = null; }
+        if (vowAudioEl) { vowAudioEl.pause(); vowAudioEl = null; }
+        if (vowAudioUrl) { URL.revokeObjectURL(vowAudioUrl); vowAudioUrl = null; }
+        if (rec && rec.blob) { vowAudioBlob = rec.blob; vowAudioUrl = URL.createObjectURL(rec.blob); vowAudioEl = new Audio(vowAudioUrl); vowAudioName = rec.name || "Vow Soundtrack"; }
+        else { vowAudioBlob = null; vowAudioName = ""; }
+        const el = document.getElementById("savedVowAudioName");
+        if (el) el.textContent = vowAudioName ? `◈ ${vowAudioName}` : "None attached yet";
+      }
+      function fadeAudioVolume(el, targetVol, durationMs, onDone) {
+        if (vowFadeTimer) { clearInterval(vowFadeTimer); vowFadeTimer = null; }
+        if (!el) { if (onDone) onDone(); return; }
+        const steps = 16, stepMs = Math.max(15, Math.round(durationMs / steps));
+        const startVol = el.volume, delta = (targetVol - startVol) / steps;
+        let step = 0;
+        vowFadeTimer = setInterval(() => {
+          step++;
+          el.volume = Math.max(0, Math.min(1, startVol + delta * step));
+          if (step >= steps) {
+            clearInterval(vowFadeTimer); vowFadeTimer = null;
+            el.volume = Math.max(0, Math.min(1, targetVol));
+            if (onDone) onDone();
+          }
+        }, stepMs);
+      }
+      function sanitizeSyncCode(raw) {
+        return String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 32);
+      }
       function updateSyncUI(msg) {
-        const btn = document.getElementById("syncCloudBtn"), pill = document.getElementById("syncStatusPill"), desc = document.getElementById("syncStatusDesc"), uid = document.getElementById("syncUserIdText");
-        if (uid) uid.textContent = currentUser ? currentUser.uid : (fbDb ? "Direct Mode" : "Offline / Local");
+        const btn = document.getElementById("syncCloudBtn");
+        const pill = document.getElementById("syncStatusPill");
+        const desc = document.getElementById("syncStatusDesc");
+        const uidEl = document.getElementById("syncUserIdText");
+        if (uidEl) uidEl.textContent = currentUser ? currentUser.uid.slice(0, 14) + "…" : (fbDb ? "Direct Mode" : "Offline");
         if (syncState === "live") {
-          const tag = syncCode ? `LIVE (${syncCode})` : "LIVE";
-          if (btn) btn.textContent = `🟢 ${tag}`;
-          if (pill) { pill.textContent = tag; pill.className = "pill pill-emerald font-mono"; }
-          if (desc) desc.textContent = msg || (syncCode ? `Synced live on "${syncCode}".` : "Cloud connected. Enter a Sync Code to pair Phone & Laptop.");
+          if (btn) btn.textContent = syncCode ? `🟢 ${syncCode}` : "🟢 LIVE";
+          if (pill) { pill.textContent = syncCode ? `LIVE (${syncCode})` : "LIVE"; pill.className = "pill pill-emerald font-mono"; }
+          if (desc) desc.textContent = msg || (syncCode ? `Real-time sync active on "${syncCode}".` : "Connected to cloud vault. Enter a Sync Code to pair Phone & Laptop.");
         } else if (syncState === "error") {
           if (btn) btn.textContent = "☁️ Local";
-          if (pill) { pill.textContent = "OFFLINE"; pill.className = "pill pill-amber font-mono"; }
-          if (desc) desc.textContent = msg || "Cloud unavailable; all data is safely saved locally.";
+          if (pill) { pill.textContent = "LOCAL MODE"; pill.className = "pill pill-amber font-mono"; }
+          if (desc) desc.textContent = msg || "Cloud offline — all data is safely saved locally.";
         } else {
           if (btn) btn.textContent = "☁️ Sync";
           if (pill) { pill.textContent = "LOCAL"; pill.className = "pill font-mono"; }
-          if (desc) desc.textContent = msg || "Connecting to cloud sync...";
+          if (desc) desc.textContent = msg || "Running locally. Enter a Sync Code to pair Phone & Laptop.";
         }
       }
       function getCloudDocRef() {
@@ -2340,20 +2489,27 @@
       function openVowOverlay() {
         const ov = document.getElementById("vowOverlay");
         ov.classList.remove("hidden");
-        playVowChord();
+        if (vowAudioEl) {
+          vowAudioEl.loop = store.vowAudioLoop !== false;
+          vowAudioEl.currentTime = 0;
+          vowAudioEl.volume = 0;
+          vowAudioEl.play().then(() => {
+            fadeAudioVolume(vowAudioEl, 0.85, 650);
+          }).catch(() => {
+            playVowChord();
+          });
+        } else {
+          playVowChord();
+        }
       }
-
-      /* ============================================================
-         6. CORE ACTIONS
-         ============================================================ */
-      function toggleProtocol(pid, dayIdx) {
-        const m = getMonthData(), pmB = getProtocolMetrics(), wasS = pmB.scores[dayIdx] >= pmB.strikeMin;
-        if (!m.grid[pid]) return;
-        m.grid[pid][dayIdx] = !m.grid[pid][dayIdx]; saveStore(); renderAll();
-        const pmA = getProtocolMetrics();
-        if (m.grid[pid][dayIdx]) {
-          if (!wasS && pmA.scores[dayIdx] >= pmA.strikeMin) { playCritSlash(); triggerBossFX("CRIT -40 DMG!", true); showToast(`🔥 Day ${dayIdx + 1} Strike Zone Cleared!`); }
-          else { playSwish(); triggerBossFX("-10 DMG", false); }
+      function closeVowOverlay() {
+        document.getElementById("vowOverlay").classList.add("hidden");
+        if (vowAudioEl && !vowAudioEl.paused) {
+          fadeAudioVolume(vowAudioEl, 0, 320, () => {
+            if (vowAudioEl) { vowAudioEl.pause(); vowAudioEl.currentTime = 0; }
+          });
+        } else if (vowAudioEl) {
+          vowAudioEl.currentTime = 0;
         }
       }
       function adjustWater(deltaMl) {
@@ -2362,6 +2518,17 @@
         m.waterMl[activeDay] = next; if (m.grid[6]) m.grid[6][activeDay] = isHit;
         saveStore(); renderAll();
         if (!wasHit && isHit) { playChime(); showToast("💧 Hydration Goal Reached! Protocol #6 checked!"); } else playSwish();
+      }
+      function toggleProtocol(pid, dayIdx) {
+        const m = getMonthData(), pmBefore = getProtocolMetrics(), wasStrike = pmBefore.scores[dayIdx] >= pmBefore.strikeMin;
+        if (!m.grid[pid]) return;
+        m.grid[pid][dayIdx] = !m.grid[pid][dayIdx];
+        saveStore(); renderAll();
+        const pmAfter = getProtocolMetrics(), isStrike = pmAfter.scores[dayIdx] >= pmAfter.strikeMin;
+        if (m.grid[pid][dayIdx]) {
+          if (!wasStrike && isStrike) { playCritSlash(); triggerBossFX("CRIT -40 DMG!", true); showToast(`🔥 Day ${dayIdx + 1} Strike Zone Cleared!`); }
+          else { playSwish(); triggerBossFX("-10 DMG", false); }
+        } else playSwish();
       }
       function addMission(title, cat, dateStr, note) {
         const clean = String(title || "").trim(); if (!clean) return;
@@ -2383,6 +2550,10 @@
         const meta = getMonthMeta();
         if (activeDay >= meta.days) activeDay = meta.days - 1;
 
+        const diffDays = Math.ceil((new Date("2027-01-01T00:00:00") - new Date()) / 86400000);
+        const cdEl = document.getElementById("countdownPill");
+        if (cdEl) cdEl.textContent = diffDays > 0 ? `T-${diffDays} DAYS TO 2027` : "2027 ACTIVE";
+
         document.getElementById("drSfxState").textContent = store.sfx ? "ON" : "OFF";
         document.getElementById("drSfxState").className = store.sfx ? "pill pill-emerald" : "pill";
 
@@ -2392,9 +2563,9 @@
         ["globalDaySelect", "expDaySelect", "attQuickDaySelect"].forEach((id) => {
           const el = document.getElementById(id); if (el) { el.innerHTML = dayOpts; el.value = String(activeDay); }
         });
-
-        const diffDays = Math.ceil((new Date("2027-01-01T00:00:00") - new Date()) / 86400000);
-        document.getElementById("countdownPill").textContent = diffDays > 0 ? `T-${diffDays} DAYS TO 2027` : "2027 ACTIVE";
+        syncFollowingFlag();
+        const snapBtn = document.getElementById("snapTodayBtn");
+        if (snapBtn) snapBtn.classList.toggle("hidden", followingToday);
 
         const mDateInp = document.getElementById("missionDateInput");
         if (mDateInp && !mDateInp.value) mDateInp.value = getActiveDateISO();
@@ -2485,11 +2656,13 @@
         let nutStreak = 0; for (let d = activeDay; d >= 0; d--) { if (m.grid[7]?.[d]) nutStreak++; else break; }
         document.getElementById("nutsStreakPill").textContent = `🔥 ${nutStreak}d`;
 
-        document.getElementById("protocolHeading").textContent = `Daily protocols matrix (${store.protocols.length})`;
-        document.getElementById("viewGridBtn").classList.toggle("g-btn-primary", viewMode === "grid");
-        document.getElementById("viewFocusBtn").classList.toggle("g-btn-primary", viewMode === "focus");
+        document.getElementById("protocolHeading").textContent = `Daily protocols (${store.protocols.length})`;
+        document.querySelectorAll("[data-pview]").forEach((b) => b.classList.toggle("g-btn-primary", b.dataset.pview === viewMode));
         document.getElementById("gridViewContainer").classList.toggle("hidden", viewMode !== "grid");
+        document.getElementById("weekViewContainer").classList.toggle("hidden", viewMode !== "week");
         document.getElementById("focusViewContainer").classList.toggle("hidden", viewMode !== "focus");
+        document.getElementById("categoryViewContainer").classList.toggle("hidden", viewMode !== "category");
+        document.getElementById("heatmapViewContainer").classList.toggle("hidden", viewMode !== "heatmap");
 
         const days = meta.days;
         document.getElementById("protocolHeadRow").innerHTML = `<th class="sticky-col" style="padding:8px 12px; font-size:11px; color:var(--text-secondary);">PROTOCOL</th>` +
@@ -2511,88 +2684,212 @@
         document.getElementById("focusScreenRow").innerHTML = SCREEN_HOURS.map((sh, i) => `<button type="button" class="g-btn g-btn-sm ${m.screenTime[activeDay] === i ? "g-btn-primary" : ""}" data-st="${i}">${sh}</button>`).join("");
         document.getElementById("focusJournalInput").value = m.notes[activeDay] || "";
 
-        const activeDaysCnt = pm.scores.filter((s) => s > 0).length;
-        document.getElementById("avgScorePill").textContent = `Avg: ${activeDaysCnt ? (pm.totalChecks / activeDaysCnt).toFixed(1) : "0.0"} / ${pm.maxP}`;
-        const W = 540, H = 140, padL = 20, padB = 20, padT = 12, padR = 10, stepX = (W - padL - padR) / Math.max(1, days - 1);
-        const yOf = (v) => padT + (1 - v / pm.maxP) * (H - padT - padB);
-        document.getElementById("progressSvgWrap").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}"><line x1="${padL}" y1="${yOf(pm.strikeMin)}" x2="${W - padR}" y2="${yOf(pm.strikeMin)}" stroke="var(--emerald)" stroke-dasharray="4 4" stroke-width="1" opacity="0.5" /><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pm.scores.map((s, i) => `${(padL + i * stepX).toFixed(1)},${yOf(s).toFixed(1)}`).join(" ")}" />${pm.scores.map((s, i) => `<circle cx="${(padL + i * stepX).toFixed(1)}" cy="${yOf(s).toFixed(1)}" r="3" fill="${s >= pm.strikeMin ? "var(--emerald)" : s >= pm.solidMin ? "var(--amber)" : "var(--text-muted)"}" />`).join("")}</svg>`;
+        // Week View (Mon–Sun containing activeDay)
+        const [wYr, wMo] = meta.key.split("-").map(Number);
+        const curDateObj = new Date(wYr, wMo - 1, activeDay + 1);
+        const dowMon = (curDateObj.getDay() + 6) % 7;
+        const weekStartDay = activeDay - dowMon;
+        const weekDays = Array.from({ length: 7 }, (_, i) => {
+          const dIdx = weekStartDay + i;
+          return { dIdx, inMonth: dIdx >= 0 && dIdx < days, label: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i] };
+        });
+        const validDays = weekDays.filter((x) => x.inMonth);
+        document.getElementById("weekRangePill").textContent = validDays.length
+          ? `${meta.label.split(" ")[0]} ${validDays[0].dIdx + 1} – ${validDays[validDays.length - 1].dIdx + 1}`
+          : "Week";
+        const wHead = `<thead><tr><th style="font-size:11px; color:var(--text-secondary);">PROTOCOL</th>` + weekDays.map((wd) => {
+          if (!wd.inMonth) return `<th style="opacity:0.25; font-size:10px;">${wd.label}</th>`;
+          const isAct = wd.dIdx === activeDay;
+          return `<th style="cursor:pointer; ${isAct ? "color:var(--accent);" : ""}" data-select-day="${wd.dIdx}"><div style="font-size:10px;">${wd.label}</div><div class="font-mono" style="font-size:12px; font-weight:800;">${wd.dIdx + 1}</div></th>`;
+        }).join("") + `</tr></thead>`;
+        const wBody = `<tbody>` + store.protocols.map((p, idx) => `<tr><td style="font-size:12px; font-weight:600;">${p.icon} ${idx + 1}. ${escapeHtml(p.title)}</td>` + weekDays.map((wd) => {
+          if (!wd.inMonth) return `<td style="opacity:0.2;">—</td>`;
+          const on = Boolean(m.grid[p.id]?.[wd.dIdx]);
+          return `<td style="${wd.dIdx === activeDay ? "background:var(--glass-muted);" : ""}"><button type="button" class="week-cell-btn ${on ? "checked" : ""}" data-pid="${p.id}" data-day="${wd.dIdx}">${on ? "✓" : ""}</button></td>`;
+        }).join("") + `</tr>`).join("") + `</tbody>`;
+        const wFoot = `<tfoot><tr><td style="font-size:11px; font-weight:700;">DAILY PROGRESS</td>` + weekDays.map((wd) => {
+          if (!wd.inMonth) return `<td></td>`;
+          const sc = pm.scores[wd.dIdx] || 0, pDay = Math.round((sc / pm.maxP) * 100);
+          return `<td><div class="font-mono" style="font-size:10px; font-weight:700; margin-bottom:4px;">${sc}/${pm.maxP}</div><div class="bar-track" style="height:5px;"><div class="bar-fill" style="width:${pDay}%; background:${pDay >= 72 ? "var(--emerald)" : "var(--accent)"};"></div></div></td>`;
+        }).join("") + `</tr></tfoot>`;
+        document.getElementById("weekTable").innerHTML = wHead + wBody + wFoot;
 
+        // Category View
+        document.getElementById("categoryGroupsGrid").innerHTML = STAT_CATS.map((cat) => {
+          const items = store.protocols.filter((p) => p.cat === cat);
+          if (!items.length) return "";
+          const doneC = items.filter((p) => Boolean(m.grid[p.id]?.[activeDay])).length;
+          const pctC = Math.round((doneC / items.length) * 100);
+          const col = (CAT_META[cat] || { color: "var(--accent)" }).color;
+          return `<div class="cat-group-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:13px; display:flex; align-items:center; gap:7px;"><span class="balance-dot" style="background:${col}; margin:0;"></span>${cat}</strong>
+              <span class="pill font-mono" style="padding:2px 8px; font-size:10px;">${doneC} / ${items.length} (${pctC}%)</span>
+            </div>
+            <div class="bar-track" style="height:6px;"><div class="bar-fill" style="width:${pctC}%; background:${col};"></div></div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              ${items.map((p) => {
+                const on = Boolean(m.grid[p.id]?.[activeDay]);
+                return `<div class="habit-row ${on ? "done" : ""}" data-habit-pid="${p.id}" style="padding:7px 10px;"><div class="habit-left"><div class="habit-check">${on ? "✓" : ""}</div><span class="habit-name">${p.icon} ${escapeHtml(p.title)}</span></div></div>`;
+              }).join("")}
+            </div>
+          </div>`;
+        }).join("");
+
+        // Heatmap & Streaks View
+        document.getElementById("heatmapActiveDayPill").textContent = `Day ${activeDay + 1}`;
+        const firstDowHm = (new Date(wYr, wMo - 1, 1).getDay() + 6) % 7;
+        let hmHtml = Array(firstDowHm).fill(`<div></div>`).join("");
+        for (let d = 0; d < days; d++) {
+          const sc = pm.scores[d] || 0, ratio = sc / pm.maxP;
+          const lvl = ratio === 0 ? "" : ratio < 0.35 ? "heat-lvl-1" : ratio < 0.65 ? "heat-lvl-2" : ratio < 0.95 ? "heat-lvl-3" : "heat-lvl-4";
+          hmHtml += `<button type="button" class="heat-tile ${lvl} ${d === activeDay ? "active-day" : ""}" data-select-day="${d}" title="Day ${d + 1}: ${sc}/${pm.maxP}"><span>${d + 1}</span><span style="font-size:8.5px; opacity:0.8;">${Math.round(ratio * 100)}%</span></button>`;
+        }
+        document.getElementById("protocolHeatmapGrid").innerHTML = hmHtml;
+
+        document.getElementById("protocolStreakList").innerHTML = store.protocols.map((p) => {
+          const arr = m.grid[p.id] || [];
+          const totalDone = arr.filter(Boolean).length;
+          const pMonth = Math.round((totalDone / days) * 100);
+          let curSt = 0; for (let d = activeDay; d >= 0; d--) { if (arr[d]) curSt++; else break; }
+          const onToday = Boolean(arr[activeDay]);
+          return `<div class="streak-row">
+            <div style="display:flex; align-items:center; gap:9px; flex:1; min-width:0; cursor:pointer;" data-habit-pid="${p.id}">
+              <div class="habit-check" style="${onToday ? "background:var(--accent); border-color:var(--accent); color:#fff;" : ""}">${onToday ? "✓" : ""}</div>
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; margin-bottom:4px;">
+                  <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.icon} ${escapeHtml(p.title)}</span>
+                  <span class="font-mono" style="font-size:10.5px; color:var(--text-secondary); flex-shrink:0; margin-left:6px;">🔥${curSt}d · ${totalDone}/${days}</span>
+                </div>
+                <div class="bar-track" style="height:5px;"><div class="bar-fill" style="width:${pMonth}%; background:var(--emerald);"></div></div>
+              </div>
+            </div>
+          </div>`;
+        }).join("");
+
+        // Strike Trajectory SVG
+        const activeCnt = pm.scores.filter((s) => s > 0).length;
+        document.getElementById("avgScorePill").textContent = `Avg: ${activeCnt ? (pm.totalChecks / activeCnt).toFixed(1) : "0.0"} / ${pm.maxP}`;
+        const W = 540, H = 140, pL = 18, pR = 14, pT = 14, pB = 22;
+        const stepX = (W - pL - pR) / Math.max(1, days - 1);
+        const yOf = (v) => pT + (1 - v / pm.maxP) * (H - pT - pB);
+        const pts = pm.scores.map((s, i) => `${(pL + i * stepX).toFixed(1)},${yOf(s).toFixed(1)}`).join(" ");
+        const dots = pm.scores.map((s, i) => `<circle cx="${(pL + i * stepX).toFixed(1)}" cy="${yOf(s).toFixed(1)}" r="3" fill="${s >= pm.strikeMin ? "var(--emerald)" : s >= pm.solidMin ? "var(--amber)" : "var(--text-muted)"}" />`).join("");
+        document.getElementById("progressSvgWrap").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}"><line x1="${pL}" y1="${yOf(pm.strikeMin)}" x2="${W - pR}" y2="${yOf(pm.strikeMin)}" stroke="var(--emerald)" stroke-dasharray="4 4" stroke-width="1" opacity="0.55" /><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pts}" />${dots}</svg>`;
+
+        // Kingdom of Science Roadmap
         document.getElementById("roadmapPill").textContent = `${pm.roadmap.filter((x) => x.unlocked).length} / ${pm.roadmap.length} Crafted`;
-        document.getElementById("roadmapGrid").innerHTML = pm.roadmap.map((rn) => `<div class="roadmap-node ${rn.unlocked ? "unlocked" : ""}"><div style="display:flex; justify-content:space-between;"><span style="font-size:18px;">${rn.icon}</span><span class="font-mono" style="font-size:10px;">${Math.min(rn.cur, rn.req)}/${rn.req}</span></div><div style="font-size:11.5px; font-weight:700;">${rn.title}</div><div style="font-size:10px; color:var(--text-secondary);">${rn.desc}</div></div>`).join("");
+        document.getElementById("roadmapGrid").innerHTML = pm.roadmap.map((node) => `<div class="roadmap-node ${node.unlocked ? "unlocked" : ""}"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-size:18px;">${node.icon}</span><span class="font-mono" style="font-size:10px; font-weight:700;">${Math.min(node.cur, node.req)}/${node.req}</span></div><div style="font-size:11.5px; font-weight:700;">${node.title}</div><div style="font-size:10px; color:var(--text-secondary);">${node.desc}</div></div>`).join("");
       }
 
       function renderMissionBoard() {
         const activeISO = getActiveDateISO(), all = store.missions || [];
         document.getElementById("missionPendingPill").textContent = `${all.filter((t) => !t.done).length} PENDING`;
         document.querySelectorAll("[data-mfilter]").forEach((b) => b.classList.toggle("g-btn-primary", b.dataset.mfilter === missionFilter));
-        const filtered = all.filter((t) => missionFilter === "done" ? t.done : !t.done && (missionFilter === "active" ? t.date === activeISO : missionFilter === "upcoming" ? t.date > activeISO : missionFilter === "overdue" ? t.date < activeISO : true)).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-        const list = document.getElementById("missionList");
-        list.innerHTML = filtered.length ? filtered.map((t) => `
-          <div class="mission-card ${t.done ? "done" : ""}" data-cat="${escapeHtml(t.cat)}">
-            <div style="display:flex; gap:10px; align-items:flex-start; flex:1; cursor:pointer;" data-toggle-mission="${t.id}">
-              <div class="habit-check" style="${t.done ? "background:var(--emerald); border-color:var(--emerald); color:#fff;" : ""}">${t.done ? "✓" : ""}</div>
-              <div>
-                <div class="m-title" style="font-size:13px; font-weight:600;">${escapeHtml(t.title)}</div>
+        const filtered = all.filter((t) => {
+          if (missionFilter === "done") return t.done;
+          if (t.done) return false;
+          if (missionFilter === "active") return t.date === activeISO;
+          if (missionFilter === "upcoming") return t.date > activeISO;
+          if (missionFilter === "overdue") return t.date < activeISO;
+          return true;
+        }).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+        const box = document.getElementById("missionList");
+        if (!filtered.length) {
+          box.innerHTML = `<div class="glass-sub" style="padding:14px; text-align:center; font-size:12px; color:var(--text-secondary);">No missions in this view. Pin homework or a reminder above!</div>`;
+          return;
+        }
+        box.innerHTML = filtered.map((t) => {
+          const overdue = !t.done && t.date < activeISO;
+          return `<div class="mission-card ${t.done ? "done" : ""}" data-cat="${escapeHtml(t.cat)}">
+            <div style="display:flex; gap:10px; align-items:flex-start; flex:1; min-width:0; cursor:pointer;" data-toggle-mission="${t.id}">
+              <div class="habit-check" style="margin-top:2px; ${t.done ? "background:var(--emerald); border-color:var(--emerald); color:#fff;" : ""}">${t.done ? "✓" : ""}</div>
+              <div style="min-width:0;">
+                <div class="m-title" style="font-size:13px; font-weight:700;">${escapeHtml(t.title)}</div>
                 ${t.note ? `<div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">📝 ${escapeHtml(t.note)}</div>` : ""}
-                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:5px;">
+                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:5px;">
                   <span class="pill" style="padding:1px 7px; font-size:10px;">${MISSION_CAT_ICONS[t.cat] || "📌"} ${escapeHtml(t.cat)}</span>
                   <span class="font-mono" style="font-size:10.5px; color:var(--text-secondary);">📅 ${escapeHtml(t.date)}</span>
-                  ${!t.done && t.date < activeISO ? `<span class="pill pill-crimson" style="padding:1px 6px; font-size:9px;">OVERDUE</span>` : ""}
+                  ${overdue ? `<span class="pill pill-crimson" style="padding:1px 6px; font-size:9.5px;">OVERDUE</span>` : ""}
                 </div>
               </div>
             </div>
-            <div style="display:flex; gap:4px;"><button type="button" class="g-btn g-btn-sm" data-cal-mission="${escapeHtml(t.date)}">📅</button><button type="button" class="g-btn g-btn-sm g-btn-danger" data-del-mission="${t.id}">✕</button></div>
-          </div>`).join("") : `<div class="glass-sub" style="padding:14px; text-align:center; font-size:12px; color:var(--text-secondary);">No missions in this view.</div>`;
+            <div style="display:flex; gap:4px; flex-shrink:0;">
+              <button type="button" class="g-btn g-btn-sm" data-cal-mission="${escapeHtml(t.date)}" title="Open on Calendar">📅</button>
+              <button type="button" class="g-btn g-btn-sm g-btn-danger" data-del-mission="${t.id}" title="Delete">✕</button>
+            </div>
+          </div>`;
+        }).join("");
       }
 
       function renderTreasuryTab() {
         const meta = getMonthMeta(), m = getMonthData(), cap = Number(m.budgetCap) || 2000;
-        const spent = m.expenses.reduce((a, e) => a + Number(e.amount), 0), rem = cap - spent, pct = Math.min(100, Math.round((spent / cap) * 100));
+        const spent = m.expenses.reduce((a, e) => a + Number(e.amount), 0), rem = cap - spent;
+        const pct = Math.min(100, Math.round((spent / cap) * 100));
+        const safeDaily = Math.max(0, Math.round(rem / Math.max(1, meta.days - activeDay)));
+        const todaySpend = m.expenses.filter((e) => e.day === activeDay + 1).reduce((a, e) => a + Number(e.amount), 0);
+
         document.getElementById("budgetCapInput").value = String(cap);
-        const bar = document.getElementById("vaultBarFill"); bar.style.width = `${pct}%`; bar.style.background = pct >= 95 ? "var(--crimson)" : pct >= 75 ? "var(--amber)" : "var(--emerald)";
+        const bar = document.getElementById("vaultBarFill");
+        bar.style.width = `${pct}%`;
+        bar.style.background = pct >= 95 ? "var(--crimson)" : pct >= 75 ? "var(--amber)" : "var(--emerald)";
         document.getElementById("kpiTotalSpent").textContent = `₹${spent.toLocaleString("en-IN")}`;
-        const remEl = document.getElementById("kpiRemaining"); remEl.textContent = `₹${rem.toLocaleString("en-IN")}`; remEl.style.color = rem < 0 ? "var(--crimson)" : "var(--emerald)";
-        document.getElementById("kpiSafeDaily").textContent = `₹${Math.max(0, Math.round(rem / Math.max(1, meta.days - activeDay))).toLocaleString("en-IN")}`;
-        document.getElementById("kpiTodaySpend").textContent = `₹${m.expenses.filter((e) => e.day === activeDay + 1).reduce((a, e) => a + Number(e.amount), 0).toLocaleString("en-IN")}`;
-        const modes = { UPI: 0, Cash: 0, Card: 0 }; m.expenses.forEach((e) => { modes[e.mode] = (modes[e.mode] || 0) + Number(e.amount); });
+        const remEl = document.getElementById("kpiRemaining");
+        remEl.textContent = `₹${rem.toLocaleString("en-IN")}`;
+        remEl.style.color = rem < 0 ? "var(--crimson)" : "var(--emerald)";
+        document.getElementById("kpiSafeDaily").textContent = `₹${safeDaily.toLocaleString("en-IN")}`;
+        document.getElementById("kpiTodaySpend").textContent = `₹${todaySpend.toLocaleString("en-IN")}`;
+
+        const modes = { UPI: 0, Cash: 0, Card: 0 };
+        m.expenses.forEach((e) => { modes[e.mode] = (modes[e.mode] || 0) + Number(e.amount); });
         document.getElementById("paymentSplitPills").innerHTML = Object.entries(modes).map(([k, v]) => `<span class="pill font-mono">${k}: ₹${v.toLocaleString("en-IN")}</span>`).join("");
 
         const catSums = EXPENSE_CATS.map((c) => ({ ...c, val: m.expenses.filter((e) => e.cat === c.id).reduce((a, e) => a + Number(e.amount), 0) })).filter((c) => c.val > 0);
-        if (!catSums.length) { document.getElementById("expenseDonutWrap").innerHTML = `<div style="font-size:12px; color:var(--text-secondary); padding:20px;">No expenses logged yet.</div>`; document.getElementById("expenseLegendWrap").innerHTML = ""; }
-        else {
+        if (!catSums.length) {
+          document.getElementById("expenseDonutWrap").innerHTML = `<div style="font-size:12px; color:var(--text-secondary); padding:24px 0;">No expenses yet.</div>`;
+          document.getElementById("expenseLegendWrap").innerHTML = `<div style="font-size:12px; color:var(--text-secondary);">Log an expense to see category breakdown.</div>`;
+        } else {
           const R = 56, C = 2 * Math.PI * R; let off = 0;
-          document.getElementById("expenseDonutWrap").innerHTML = `<svg viewBox="0 0 152 152" width="152" height="152">${catSums.map((c) => { const len = (c.val / spent) * C; const s = `<circle cx="76" cy="76" r="${R}" fill="none" stroke="${c.color}" stroke-width="18" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 76 76)" />`; off += len; return s; }).join("")}<text x="76" y="81" text-anchor="middle" font-size="14" font-weight="800" font-family="monospace" fill="var(--text-primary)">₹${spent}</text></svg>`;
-          document.getElementById("expenseLegendWrap").innerHTML = catSums.map((c) => `<div style="display:flex; justify-content:space-between;"><span>${c.icon} ${c.label}</span><span class="font-mono">₹${c.val}</span></div>`).join("");
+          const arcs = catSums.map((c) => { const len = (c.val / spent) * C; const s = `<circle cx="76" cy="76" r="${R}" fill="none" stroke="${c.color}" stroke-width="18" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 76 76)" />`; off += len; return s; }).join("");
+          document.getElementById("expenseDonutWrap").innerHTML = `<svg viewBox="0 0 152 152" width="152" height="152">${arcs}<text x="76" y="81" text-anchor="middle" font-size="14" font-family="monospace" font-weight="800" fill="var(--text-primary)">₹${spent}</text></svg>`;
+          document.getElementById("expenseLegendWrap").innerHTML = catSums.map((c) => `<div style="display:flex; justify-content:space-between;"><span><span class="balance-dot" style="background:${c.color};"></span>${c.icon} ${c.label}</span><strong class="font-mono">₹${c.val.toLocaleString("en-IN")}</strong></div>`).join("");
         }
 
-        const daily = Array(meta.days).fill(0); m.expenses.forEach((e) => { if (e.day >= 1 && e.day <= meta.days) daily[e.day - 1] += Number(e.amount); });
-        const maxV = Math.max(cap / meta.days * 1.4, ...daily, 100), bw = 480, bh = 90, barW = (bw - 20) / meta.days;
-        document.getElementById("expenseBarWrap").innerHTML = `<svg viewBox="0 0 ${bw} ${bh}" width="100%" height="${bh}">${daily.map((v, i) => `<rect x="${(10 + i * barW).toFixed(1)}" y="${(80 - (v / maxV) * 72).toFixed(1)}" width="${Math.max(4, barW - 3).toFixed(1)}" height="${((v / maxV) * 72).toFixed(1)}" rx="2" fill="${v > cap / meta.days ? "var(--crimson)" : "var(--sky)"}" />`).join("")}</svg>`;
+        const daily = Array(meta.days).fill(0);
+        m.expenses.forEach((e) => { if (e.day >= 1 && e.day <= meta.days) daily[e.day - 1] += Number(e.amount); });
+        const avgCap = cap / meta.days, maxV = Math.max(avgCap * 1.4, ...daily, 100), bw = 480, bh = 95, barW = (bw - 20) / meta.days;
+        const bars = daily.map((v, i) => { const h = (v / maxV) * 74; return `<rect x="${(10 + i * barW).toFixed(1)}" y="${(84 - h).toFixed(1)}" width="${Math.max(4, barW - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${v > avgCap ? "var(--crimson)" : "var(--sky)"}" />`; }).join("");
+        document.getElementById("expenseBarWrap").innerHTML = `<svg viewBox="0 0 ${bw} ${bh}" width="100%" height="${bh}">${bars}</svg>`;
 
-        const q = (document.getElementById("expSearchInput").value || "").toLowerCase(), fCat = document.getElementById("expFilterCat").value, fMode = document.getElementById("expFilterMode").value;
-        const list = [...m.expenses].reverse().filter((e) => (fCat === "ALL" || e.cat === fCat) && (fMode === "ALL" || e.mode === fMode) && (!q || (e.note || "").toLowerCase().includes(q) || e.cat.toLowerCase().includes(q)));
+        const q = (document.getElementById("expSearchInput").value || "").toLowerCase(), fc = document.getElementById("expFilterCat").value, fm = document.getElementById("expFilterMode").value;
+        const list = [...m.expenses].reverse().filter((e) => (fc === "ALL" || e.cat === fc) && (fm === "ALL" || e.mode === fm) && (!q || (e.note || "").toLowerCase().includes(q) || e.cat.toLowerCase().includes(q)));
         document.getElementById("expenseLedgerList").innerHTML = list.length ? list.map((e) => {
-          const cObj = EXPENSE_CATS.find((c) => c.id === e.cat) || EXPENSE_CATS[7];
-          return `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1px solid var(--glass-border);"><div><div style="font-size:12.5px; font-weight:600;">${cObj.icon} ${escapeHtml(e.note || cObj.label)}</div><div style="font-size:10.5px; color:var(--text-secondary);">${meta.label.split(" ")[0]} ${e.day} · ${e.cat} · ${e.mode}</div></div><div style="display:flex; align-items:center; gap:8px;"><span class="font-mono" style="color:var(--crimson); font-weight:700;">-₹${Number(e.amount).toLocaleString("en-IN")}</span><button type="button" class="g-btn g-btn-sm g-btn-danger" data-del-exp="${e.id}">✕</button></div></div>`;
-        }).join("") : `<div style="padding:20px; text-align:center; font-size:12px; color:var(--text-secondary);">No expenses match filter.</div>`;
+          const catObj = EXPENSE_CATS.find((c) => c.id === e.cat) || EXPENSE_CATS[EXPENSE_CATS.length - 1];
+          return `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1px solid var(--glass-border);"><div><div style="font-size:12.5px; font-weight:700;">${catObj.icon} ${escapeHtml(e.note || catObj.label)}</div><div style="font-size:10.5px; color:var(--text-secondary);">${meta.label.split(" ")[0]} ${e.day} · ${e.cat} · ${e.mode}</div></div><div style="display:flex; align-items:center; gap:8px;"><strong class="font-mono" style="color:var(--crimson);">-₹${Number(e.amount).toLocaleString("en-IN")}</strong><button type="button" class="g-btn g-btn-sm g-btn-danger" data-del-exp="${e.id}">✕</button></div></div>`;
+        }).join("") : `<div style="padding:20px; text-align:center; font-size:12px; color:var(--text-secondary);">No matching expenses.</div>`;
       }
 
       function renderAttendanceTab() {
         const meta = getMonthMeta(), m = getMonthData(), st = getAttendanceStats("month");
-        const R = 40, C = 2 * Math.PI * R, col = st.working === 0 ? "var(--slate)" : st.pct >= 85 ? "var(--emerald)" : "var(--crimson)";
-        document.getElementById("attGaugeWrap").innerHTML = `<svg viewBox="0 0 104 104" width="104" height="104"><circle cx="52" cy="52" r="${R}" fill="none" stroke="var(--glass-muted)" stroke-width="10" /><circle cx="52" cy="52" r="${R}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${((st.pct / 100) * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 52 52)" /><text x="52" y="58" text-anchor="middle" font-size="18" font-family="Georgia, serif" fill="var(--text-primary)">${st.pct}%</text></svg>`;
+        const R = 42, C = 2 * Math.PI * R, dash = (st.pct / 100) * C;
+        const col = st.working === 0 ? "var(--slate)" : st.pct >= 85 ? "var(--emerald)" : "var(--crimson)";
+        document.getElementById("attGaugeWrap").innerHTML = `<svg viewBox="0 0 110 110" width="110" height="110"><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--glass-muted)" stroke-width="10" /><circle cx="55" cy="55" r="${R}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 55 55)" /><text x="55" y="61" text-anchor="middle" font-size="20" font-family="Georgia, serif" fill="var(--text-primary)">${st.pct}%</text></svg>`;
+
         const badge = document.getElementById("attZoneBadge"), calc = document.getElementById("attSmartCalc");
         if (st.working === 0) { badge.textContent = "NO DATA YET"; badge.className = "pill"; calc.textContent = "Mark daily attendance below to activate the 85% Shield."; }
-        else if (st.pct >= 85) { badge.textContent = "SHIELD INTACT (≥85%)"; badge.className = "pill pill-emerald"; const safe = Math.floor(st.effectivePresent / 0.85 - st.working); calc.textContent = safe > 0 ? `Safe buffer: you can afford ${safe} leave(s) and stay ≥85%.` : "Right on 85% — attend your next class!"; }
-        else { badge.textContent = "SHIELD BREACHED (<85%)"; badge.className = "pill pill-crimson"; calc.textContent = `Attend the next ${Math.max(1, Math.ceil((0.85 * st.working - st.effectivePresent) / 0.15))} consecutive working day(s) to restore 85%.`; }
-        document.getElementById("attSummaryPills").innerHTML = `<span class="pill font-mono">WORK: ${st.working}</span><span class="pill pill-emerald font-mono">P: ${st.P}</span><span class="pill pill-crimson font-mono">A: ${st.A}</span><span class="pill pill-amber font-mono">H: ${st.H}</span><span class="pill font-mono">N: ${st.N}</span>`;
+        else if (st.pct >= 85) { badge.textContent = "SHIELD INTACT (≥85%)"; badge.className = "pill pill-emerald"; const sb = Math.floor(st.effectivePresent / 0.85 - st.working); calc.textContent = sb > 0 ? `Safe buffer: up to ${sb} leave(s) available while staying ≥85%.` : "Right on the 85% line — attend your next class!"; }
+        else { badge.textContent = "SHIELD BREACHED (<85%)"; badge.className = "pill pill-crimson"; const need = Math.ceil((0.85 * st.working - st.effectivePresent) / 0.15); calc.textContent = `Attend the next ${Math.max(1, need)} working day(s) to restore 85%.`; }
 
+        document.getElementById("attSummaryPills").innerHTML = `<span class="pill font-mono">WORKING: ${st.working}</span><span class="pill pill-emerald font-mono">P: ${st.P}</span><span class="pill pill-crimson font-mono">A: ${st.A}</span><span class="pill pill-amber font-mono">H: ${st.H}</span><span class="pill font-mono">N: ${st.N}</span>`;
         document.getElementById("attCalTitle").textContent = `${meta.label} calendar`;
+
         const [yr, mo] = meta.key.split("-").map(Number), firstDow = (new Date(yr, mo - 1, 1).getDay() + 6) % 7;
         let calHtml = Array(firstDow).fill(`<div class="cal-day empty"></div>`).join("");
         for (let d = 1; d <= meta.days; d++) {
           const iso = `${meta.key}-${String(d).padStart(2, "0")}`, rec = m.attendance[String(d)], dm = (store.missions || []).filter((t) => t.date === iso);
-          calHtml += `<div class="cal-day" data-att-day="${d}"><div style="display:flex; justify-content:space-between; align-items:center;"><span class="font-mono" style="font-size:11px; font-weight:700;">${d}</span>${rec?.status ? `<span class="att-badge att-${rec.status}">${rec.status}</span>` : `<span style="font-size:10px; opacity:0.35;">+</span>`}</div><div>${dm.slice(0, 2).map((t) => `<div class="cal-m-pill cat-${escapeHtml(t.cat)} ${t.done ? "done" : ""}">${escapeHtml(t.title)}</div>`).join("")}${dm.length > 2 ? `<div class="cal-m-pill" style="background:var(--slate);">+${dm.length - 2}</div>` : ""}</div></div>`;
+          const bHtml = rec?.status ? `<span class="att-badge att-${rec.status}">${rec.status}</span>` : `<span style="font-size:10px; opacity:0.35;">+</span>`;
+          const mHtml = dm.slice(0, 2).map((t) => `<div class="cal-m-pill cat-${escapeHtml(t.cat)} ${t.done ? "done" : ""}" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</div>`).join("") + (dm.length > 2 ? `<div class="cal-m-pill" style="background:var(--accent);">+${dm.length - 2} more</div>` : "");
+          calHtml += `<div class="cal-day" data-att-day="${d}"><div style="display:flex; justify-content:space-between; align-items:center;"><span class="font-mono" style="font-size:11px; font-weight:700;">${d}</span>${bHtml}</div><div>${mHtml}</div></div>`;
         }
         document.getElementById("attCalendarGrid").innerHTML = calHtml;
 
@@ -2668,6 +2965,14 @@
          8. INIT & EVENT WIRING
          ============================================================ */
       function init() {
+        // Automatic real-date initialization for 2027
+        const rt = getRealTodayTarget();
+        lastKnownRealISO = rt.iso;
+        store.currentMonth = rt.monthKey;
+        activeDay = rt.dayIdx;
+        followingToday = true;
+        viewMode = store.protocolViewMode || "grid";
+
         const mSel = document.getElementById("monthSelect");
         mSel.innerHTML = MONTHS_2027.map((m) => `<option value="${m.key}">${m.label}</option>`).join("");
         mSel.value = store.currentMonth;
@@ -2675,33 +2980,43 @@
         document.getElementById("expFilterCat").innerHTML = `<option value="ALL">All Categories</option>` + EXPENSE_CATS.map((c) => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join("");
         document.getElementById("leaveReasonFilter").innerHTML = `<option value="ALL">All Reasons</option>` + LEAVE_REASONS.map((r) => `<option value="${r.id}">${r.icon} ${r.label}</option>`).join("");
         document.getElementById("missionDateInput").value = getActiveDateISO();
+        document.getElementById("vowAudioLoopToggle").checked = store.vowAudioLoop !== false;
 
         applyDesign();
         renderAll();
 
-        // Mouse-Tracking Radial Spotlight on Glass Cards
-        document.addEventListener("pointermove", (e) => {
-          if (store.design?.hover !== "dynamic") return;
+        // Live Midnight Rollover Watcher (every 30s + tab focus)
+        setInterval(checkMidnightRollover, 30000);
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) checkMidnightRollover(); });
+
+        // Interactive Mouse-Tracking Radial Spotlight Hover FX
+        document.addEventListener("mousemove", (e) => {
+          if (document.body.dataset.hover !== "dynamic") return;
           const card = e.target.closest(".glass-card");
           if (!card) return;
           const rect = card.getBoundingClientRect();
           card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
           card.style.setProperty("--my", `${e.clientY - rect.top}px`);
-        }, { passive: true });
+        });
 
         // Navigation
         document.querySelectorAll("[data-tab]").forEach((btn) => btn.addEventListener("click", () => { activeTab = btn.dataset.tab; renderAll(); playSwish(); }));
-        mSel.addEventListener("change", (e) => { store.currentMonth = e.target.value; activeDay = 0; document.getElementById("missionDateInput").value = getActiveDateISO(); saveStore(); renderAll(); });
-        document.getElementById("globalDaySelect").addEventListener("change", (e) => { activeDay = Number(e.target.value); document.getElementById("missionDateInput").value = getActiveDateISO(); renderAll(); });
+        mSel.addEventListener("change", (e) => { store.currentMonth = e.target.value; activeDay = 0; syncFollowingFlag(); document.getElementById("missionDateInput").value = getActiveDateISO(); saveStore(); renderAll(); });
+        document.getElementById("globalDaySelect").addEventListener("change", (e) => { activeDay = Number(e.target.value); syncFollowingFlag(); document.getElementById("missionDateInput").value = getActiveDateISO(); renderAll(); });
+        document.getElementById("snapTodayBtn").addEventListener("click", () => {
+          const t = getRealTodayTarget();
+          store.currentMonth = t.monthKey; activeDay = t.dayIdx; followingToday = true;
+          document.getElementById("missionDateInput").value = getActiveDateISO();
+          renderAll(); playSwish(); showToast(`📍 Snapped to Today (Day ${activeDay + 1})`);
+        });
 
         // E=mc² & The Vow Overlay
         document.getElementById("emcStampBtn").addEventListener("click", triggerEmcBoost);
         document.getElementById("openVowBtn").addEventListener("click", openVowOverlay);
         document.getElementById("sideVowBtn").addEventListener("click", openVowOverlay);
-        const closeVow = () => document.getElementById("vowOverlay").classList.add("hidden");
-        document.getElementById("closeVowBtn").addEventListener("click", closeVow);
-        document.getElementById("vowOverlay").addEventListener("click", (e) => { if (e.target.id === "vowOverlay") closeVow(); });
-        document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeVow(); });
+        document.getElementById("closeVowBtn").addEventListener("click", closeVowOverlay);
+        document.getElementById("vowOverlay").addEventListener("click", (e) => { if (e.target.id === "vowOverlay") closeVowOverlay(); });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeVowOverlay(); });
 
         // Design Studio Drawer
         const openDesign = () => { renderDesignStudioControls(); document.getElementById("designDrawer").classList.remove("hidden"); };
@@ -2711,19 +3026,11 @@
         document.getElementById("bottomDesignBtn").addEventListener("click", openDesign);
         document.getElementById("closeDesignBtn").addEventListener("click", closeDesign);
         document.getElementById("designDrawer").addEventListener("click", (e) => { if (e.target.id === "designDrawer") closeDesign(); });
-
-        document.getElementById("designDrawer").addEventListener("click", (e) => {
-          const tg = e.target.closest("[data-tgroup]");
-          if (tg) { themeGroupFilter = tg.dataset.tgroup; renderDesignStudioControls(); playSwish(); return; }
-          const tp = e.target.closest("[data-theme-pick]");
-          if (tp) { store.design.theme = tp.dataset.themePick; applyDesign(); saveStore(); playSwish(); return; }
-          const ap = e.target.closest("[data-accent-pick]");
-          if (ap) { store.design.accent = ap.dataset.accentPick; applyDesign(); saveStore(); playSwish(); return; }
-          const cp = e.target.closest("[data-corner-opt]");
-          if (cp) { store.design.corners = cp.dataset.cornerOpt; applyDesign(); saveStore(); playSwish(); return; }
-          const hp = e.target.closest("[data-hover-opt]");
-          if (hp) { store.design.hover = hp.dataset.hoverOpt; applyDesign(); saveStore(); playSwish(); return; }
-        });
+        document.querySelectorAll("[data-tgroup]").forEach((b) => b.addEventListener("click", () => { themeGroupFilter = b.dataset.tgroup; renderDesignStudioControls(); playSwish(); }));
+        document.getElementById("themeGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-theme-pick]"); if (!b) return; store.design.theme = b.dataset.themePick; applyDesign(); saveStore(); playSwish(); });
+        document.getElementById("accentRow").addEventListener("click", (e) => { const b = e.target.closest("[data-accent-pick]"); if (!b) return; store.design.accent = b.dataset.accentPick; applyDesign(); saveStore(); playSwish(); });
+        document.querySelectorAll("[data-corner-opt]").forEach((b) => b.addEventListener("click", () => { store.design.corners = b.dataset.cornerOpt; applyDesign(); saveStore(); playSwish(); }));
+        document.querySelectorAll("[data-hover-opt]").forEach((b) => b.addEventListener("click", () => { store.design.hover = b.dataset.hoverOpt; applyDesign(); saveStore(); playSwish(); }));
         document.getElementById("blurRangeSlider").addEventListener("input", (e) => {
           store.design.blurPx = Number(e.target.value);
           applyDesign();
@@ -2771,7 +3078,8 @@
         // Delegated Clicks
         document.body.addEventListener("click", (e) => {
           const habit = e.target.closest("[data-habit-pid]"); if (habit) { toggleProtocol(Number(habit.dataset.habitPid), activeDay); return; }
-          const cell = e.target.closest(".cell-btn"); if (cell) { toggleProtocol(Number(cell.dataset.pid), Number(cell.dataset.day)); return; }
+          const cell = e.target.closest(".cell-btn, .week-cell-btn"); if (cell) { toggleProtocol(Number(cell.dataset.pid), Number(cell.dataset.day)); return; }
+          const selDay = e.target.closest("[data-select-day]"); if (selDay) { activeDay = Number(selDay.dataset.selectDay); syncFollowingFlag(); document.getElementById("missionDateInput").value = getActiveDateISO(); renderAll(); playSwish(); return; }
           const mood = e.target.closest("[data-mood]"); if (mood) { const m = getMonthData(), id = Number(mood.dataset.mood); m.moods[activeDay] = m.moods[activeDay] === id ? 0 : id; saveStore(); renderAll(); playSwish(); return; }
           const wd = e.target.closest("[data-water-delta]"); if (wd) { adjustWater(Number(wd.dataset.waterDelta)); return; }
           const nut = e.target.closest("[data-nut]"); if (nut) { const m = getMonthData(), id = nut.dataset.nut; m.nuts[activeDay][id] = !m.nuts[activeDay][id]; if (m.grid[7]) m.grid[7][activeDay] = Object.values(m.nuts[activeDay]).some(Boolean); saveStore(); renderAll(); playSwish(); return; }
@@ -2793,10 +3101,15 @@
         document.querySelectorAll("[data-mfilter]").forEach((b) => b.addEventListener("click", () => { missionFilter = b.dataset.mfilter; renderMissionBoard(); playSwish(); }));
         document.getElementById("rerollQuestBtn").addEventListener("click", () => { const m = getMonthData(); m.sideQuestIdx[activeDay] = ((m.sideQuestIdx[activeDay] || 0) + 1) % SIDE_QUESTS.length; saveStore(); renderAll(); playSwish(); });
         document.getElementById("claimQuestBtn").addEventListener("click", () => { const m = getMonthData(); m.sideQuests[activeDay] = !m.sideQuests[activeDay]; saveStore(); renderAll(); if (m.sideQuests[activeDay]) { playCritSlash(); triggerBossFX("-25 QUEST DMG!", true); showToast("🎯 Side-Quest Claimed! +25 XP"); } });
-        document.getElementById("viewGridBtn").addEventListener("click", () => { viewMode = "grid"; renderAll(); });
-        document.getElementById("viewFocusBtn").addEventListener("click", () => { viewMode = "focus"; renderAll(); });
-        document.getElementById("focusPrevBtn").addEventListener("click", () => { const d = getMonthMeta().days; activeDay = (activeDay - 1 + d) % d; renderAll(); });
-        document.getElementById("focusNextBtn").addEventListener("click", () => { const d = getMonthMeta().days; activeDay = (activeDay + 1) % d; renderAll(); });
+        document.querySelectorAll("[data-pview]").forEach((btn) => btn.addEventListener("click", () => {
+          viewMode = btn.dataset.pview;
+          store.protocolViewMode = viewMode;
+          saveStore(); renderAll(); playSwish();
+        }));
+        document.getElementById("weekPrevBtn").addEventListener("click", () => { activeDay = Math.max(0, activeDay - 7); syncFollowingFlag(); renderAll(); playSwish(); });
+        document.getElementById("weekNextBtn").addEventListener("click", () => { activeDay = Math.min(getMonthMeta().days - 1, activeDay + 7); syncFollowingFlag(); renderAll(); playSwish(); });
+        document.getElementById("focusPrevBtn").addEventListener("click", () => { const d = getMonthMeta().days; activeDay = (activeDay - 1 + d) % d; syncFollowingFlag(); renderAll(); });
+        document.getElementById("focusNextBtn").addEventListener("click", () => { const d = getMonthMeta().days; activeDay = (activeDay + 1) % d; syncFollowingFlag(); renderAll(); });
         document.getElementById("focusJournalInput").addEventListener("input", (e) => { getMonthData().notes[activeDay] = e.target.value; saveStore(); });
 
         // Treasury
@@ -2880,6 +3193,10 @@
         document.getElementById("previewSynthBtn").addEventListener("click", playChime);
         document.getElementById("clearStartupAudioBtn").addEventListener("click", async () => { await clearCustomAudio("startup"); applyStartupAudioRecord(null); });
         document.getElementById("clearAudioBtn").addEventListener("click", async () => { await clearCustomAudio("emc2"); applyAudioRecord(null); });
+        document.getElementById("vowAudioLoopToggle").addEventListener("change", (e) => { store.vowAudioLoop = e.target.checked; if (vowAudioEl) vowAudioEl.loop = store.vowAudioLoop; saveStore(); });
+        document.getElementById("vowAudioFileInput").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; await saveCustomAudio(f, "vow"); applyVowAudioRecord({ blob: f, name: f.name }); showToast("◈ Vow soundtrack saved!"); e.target.value = ""; });
+        document.getElementById("testVowAudioBtn").addEventListener("click", () => { if (vowAudioEl) { vowAudioEl.loop = false; vowAudioEl.volume = 0.85; vowAudioEl.currentTime = 0; vowAudioEl.play().catch(() => {}); } else showToast("⚠️ Upload a Vow soundtrack first!"); });
+        document.getElementById("clearVowAudioBtn").addEventListener("click", async () => { await clearCustomAudio("vow"); applyVowAudioRecord(null); showToast("🗑️ Vow soundtrack removed."); });
         document.getElementById("syncAudioBothBtn").addEventListener("click", async () => { const b = startupAudioBlob || customAudioBlob, n = startupAudioName || customAudioName; if (!b) return; const f = new File([b], n || "audio.mp3", { type: b.type }); await saveCustomAudio(f, "startup"); await saveCustomAudio(f, "emc2"); applyStartupAudioRecord({ blob: f, name: f.name }); applyAudioRecord({ blob: f, name: f.name }); showToast("🔗 Synced audio to both slots!"); });
 
         document.getElementById("syncCloudBtn").addEventListener("click", () => { document.getElementById("syncCodeInput").value = syncCode; document.getElementById("syncModal").classList.remove("hidden"); });
@@ -2896,6 +3213,7 @@
 
         // Async background bootstrap (Audio + Cloud Sync)
         loadCustomAudio("emc2").then(applyAudioRecord);
+        loadCustomAudio("vow").then(applyVowAudioRecord);
         loadCustomAudio("startup").then((rec) => { applyStartupAudioRecord(rec); if (rec && store.startupAutoPlay !== false && startupAudioEl) startupAudioEl.play().catch(() => {}); });
         (async () => {
           const savedCode = await loadMeta("syncCode");
